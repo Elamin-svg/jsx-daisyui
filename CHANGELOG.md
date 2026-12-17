@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - Unreleased
+## [1.2.0] - Unreleased
 
 ### Added
 
+- Blocks page on the website: 66 ready-made page sections in 13 categories, built from jsx-daisyui components, with code you can copy
 - `--overwrite` flag for `jsx-daisyui add` to replace a component that is already installed
 - Components that import other jsx-daisyui components install them too (for example `theme-controller` adds `swap`)
 
@@ -16,10 +17,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `jsx-daisyui add` skips components that already exist instead of overwriting them
 - Client components get `"use client"` in Next.js projects when their source lacks it
+- daisyUI 5.8.3
 
 ### Fixed
 
 - `calendar` now installs `react-day-picker`, and `theme-controller` installs `lucide-react`
+
+## [1.1.0] - 2026-10-11
+
+### Changed
+
+- Upgraded to daisyUI 5 and widened the compatible daisyUI range
+- Removed the custom themes and clarified theme usage in the documentation
+
+### Added
+
+- Code of conduct, contributing guidelines and issue templates
+
+### Fixed
+
+- GitHub links
+
+## [1.0.2] - 2026-05-19
+
+### Fixed
+
+- Documentation, navbar and speed dial
+- GitHub link
+
+## [1.0.1] - 2026-05-17
+
+### Fixed
+
+- Component structure and a broken GitHub link
+- Loading component layout and extra padding
+- Documentation
 
 ## [1.0.0] - 2026-05-17
 
@@ -31,3 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full TypeScript support with type definitions
 - Compatible with daisyUI v5 and Tailwind CSS v4
 - React 18+ support
+
+[1.2.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/v1.0.2...1.1.0
+[1.0.2]: https://github.com/Elamin-svg/jsx-daisyui/compare/v.1.0.1...v1.0.2
+[1.0.1]: https://github.com/Elamin-svg/jsx-daisyui/compare/v.1.0.0...v.1.0.1
+[1.0.0]: https://github.com/Elamin-svg/jsx-daisyui/releases/tag/v.1.0.0
