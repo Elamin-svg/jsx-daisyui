@@ -4,19 +4,21 @@ vi.mock("../../packages/cli/src/utils/registry.js", () => ({ fetchComponent: vi.
 vi.mock("../../packages/cli/src/utils/deps.js", () => ({ installDependencies: vi.fn() }));
 vi.mock("../../packages/cli/src/utils/fs.js", () => ({
   hasPackage: vi.fn(),
+  componentExists: vi.fn(() => false),
   writeComponent: vi.fn(),
   getComponentDir: vi.fn(() => "components/ui"),
 }));
 
 import { fetchComponent } from "../../packages/cli/src/utils/registry.js";
 import { installDependencies } from "../../packages/cli/src/utils/deps.js";
-import { hasPackage, writeComponent } from "../../packages/cli/src/utils/fs.js";
+import { componentExists, hasPackage, writeComponent } from "../../packages/cli/src/utils/fs.js";
 import { add } from "../../packages/cli/src/commands/add.js";
 
 const mockFetch = vi.mocked(fetchComponent);
 const mockInstall = vi.mocked(installDependencies);
 const mockHasPackage = vi.mocked(hasPackage);
 const mockWrite = vi.mocked(writeComponent);
+const mockExists = vi.mocked(componentExists);
 
 const validComponent = {
   source: "export default function Button() {}",
@@ -24,7 +26,10 @@ const validComponent = {
   isClient: false,
 };
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  mockInstall.mockReset();
+});
 
 describe("add command", () => {
   it("exits early when react is not installed", async () => {
@@ -77,5 +82,51 @@ describe("add command", () => {
 
     expect(spy).toHaveBeenCalledWith(expect.stringContaining("npm ERR!"));
     expect(mockWrite).not.toHaveBeenCalled();
+  });
+
+  it("skips a component that already exists", async () => {
+    mockHasPackage.mockImplementation((dep) => dep === "react");
+    mockExists.mockReturnValueOnce(true);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("button")).toBe(true);
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(mockWrite).not.toHaveBeenCalled();
+  });
+
+  it("replaces an existing component with --overwrite", async () => {
+    mockHasPackage.mockImplementation((dep) => dep === "react");
+    mockExists.mockReturnValue(true);
+    mockFetch.mockResolvedValue(validComponent);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("button", { overwrite: true })).toBe(true);
+    expect(mockWrite).toHaveBeenCalledWith("button", validComponent);
+    mockExists.mockReturnValue(false);
+  });
+
+  it("adds the components a component imports first", async () => {
+    mockHasPackage.mockImplementation((dep) => dep === "react");
+    mockFetch.mockImplementation(async (name) =>
+      name === "theme-controller"
+        ? { ...validComponent, registryDependencies: ["swap"], isClient: true }
+        : validComponent,
+    );
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("theme-controller")).toBe(true);
+    expect(mockWrite.mock.calls.map(([name]) => name)).toEqual(["swap", "theme-controller"]);
+  });
+
+  it("stops on a dependency cycle", async () => {
+    mockHasPackage.mockImplementation((dep) => dep === "react");
+    mockFetch.mockImplementation(async (name) => ({
+      ...validComponent,
+      registryDependencies: [name === "a" ? "b" : "a"],
+    }));
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("a")).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
   });
 });
