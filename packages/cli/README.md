@@ -43,7 +43,13 @@ Adding a block:
 - writes the block to `components/blocks/<name>.tsx` (`src/components/blocks` in Next.js projects with a `src` folder),
 - downloads its placeholder images to `public/images/blocks/`, without overwriting files that already exist.
 
-An existing block file is never overwritten. Delete or rename it to add the block again.
+Existing files are kept: adding a component or block that is already there skips it. Pass `--overwrite` to replace it with the registry version:
+
+```bash
+npx jsx-daisyui add button --overwrite
+```
+
+Components a block uses are never replaced, even with `--overwrite`.
 
 Blocks import components from `@/components/ui/<name>`, so your project needs the `@/` path alias.
 
