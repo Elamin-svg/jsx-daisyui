@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-17
+
+### Added
+
+- Block previews have a desktop, tablet and mobile width switch, and the block's breakpoints follow the chosen width
+- The theme picker shows the active theme's name and color preview
+
+### Changed
+
+- Home page hero is left-aligned on phones, with full-width buttons and a smaller headline
+- Desktop block previews render in the page; only the tablet and mobile widths load the block in an iframe
+
+### Fixed
+
+- The preview header no longer wraps on small screens
+- The navbar logo sits next to the wordmark on phones
+- The navbar and mobile drawer theme pickers stay in sync
+
 ## [2.1.0] - 2026-12-17
 
 ### Added
@@ -80,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Compatible with daisyUI v5 and Tailwind CSS v4
 - React 18+ support
 
+[2.2.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.2.0...2.1.0
 [1.2.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/v1.0.2...1.1.0
