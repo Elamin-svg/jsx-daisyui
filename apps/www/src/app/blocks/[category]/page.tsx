@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CommandBlock } from "@/components/docs/display/command-block";
 import { PreviewServer } from "@/components/docs/display/preview-server";
 import { blockCategories, getBlockCategory, getBlockComponents } from "@/lib/blocks";
 import { sources } from "@registry/previews/react/__sources__";
@@ -81,8 +80,6 @@ export default async function BlockCategoryPage({ params }: Props) {
               <p className="mt-1 text-base-content/70">{block.description}</p>
 
               <PreviewServer name={block.name} label={block.name} layout="block" className="mb-4 max-w-none" />
-
-              <CommandBlock name={block.name} />
 
               {components.length > 0 && (
                 <p className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-base-content/70">
