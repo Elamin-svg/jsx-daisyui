@@ -9,6 +9,12 @@
   scrollbar-gutter: stable;
 }
 
+/* Block previews (/preview/*) fill their iframe exactly; no scrollbar space. */
+:root:has(#block-root) {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}
+
 /* Syntax colors for code previews (see src/lib/code-theme.ts), derived from
    the active daisyUI theme. Mixing with base-content keeps them readable on
    base-100 in light and dark themes alike. */

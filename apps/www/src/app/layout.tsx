@@ -1,4 +1,5 @@
-﻿import { Footer, Navbar } from "@/components/layout";
+import { Footer, Navbar } from "@/components/layout";
+import { SiteShell } from "@/components/layout/site-shell";
 import { Toaster } from "@registry/components/react/feedback/toast";
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
@@ -52,9 +53,9 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col">
         <NextTopLoader showSpinner={false} color="var(--color-primary)" />
-        <Navbar />
-        <div className="pt-16">{children}</div>
-        <Footer />
+        <SiteShell navbar={<Navbar />} footer={<Footer />}>
+          {children}
+        </SiteShell>
         <Toaster />
       </body>
     </html>
