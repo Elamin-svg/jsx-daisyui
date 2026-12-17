@@ -8,6 +8,7 @@ import { MockupCode } from "@registry/components/react/data-display/mockup";
 import DaisyuiLogo from "../../public/logos/daisyui.svg";
 import SolidjsLogo from "../../public/logos/solidjs.webp";
 import ReactLogo from "../../public/logos/react.svg";
+import { BlockThumbnail } from "@/components/blocks/block-thumbnail";
 import { blockCategories } from "@/lib/blocks";
 
 export const metadata: Metadata = {
@@ -29,6 +30,9 @@ export const metadata: Metadata = {
 
 const COMPONENT_COUNT = 60;
 const blockTotal = blockCategories.reduce((sum, c) => sum + c.blocks.length, 0);
+const featuredBlocks = ["hero", "features", "pricing", "testimonials", "faq", "footer"]
+  .map((slug) => blockCategories.find((c) => c.slug === slug))
+  .filter((c): c is (typeof blockCategories)[number] => Boolean(c));
 
 const features = [
   {
@@ -115,6 +119,46 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Blocks */}
+      <section className="border-t border-base-300 md:px-4">
+        <div className={`${section} py-16 md:py-24`}>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-xl">
+              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                Need a whole section? Paste a block.
+              </h2>
+              <p className="mt-3 text-lg text-pretty text-base-content/70">
+                Navbars, heroes, pricing tables, footers and more. {blockTotal} blocks
+                in {blockCategories.length} categories, each built from the same
+                components.
+              </p>
+            </div>
+            <Link href="/blocks">
+              <Button variant="ghost">
+                See all {blockCategories.length} categories <ArrowRight className="size-4" />
+              </Button>
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredBlocks.map((category) => (
+              <li key={category.slug}>
+                <Link href={`/blocks/${category.slug}`} className="group block">
+                  <div className="overflow-hidden rounded-box border border-base-300 transition-colors group-hover:border-base-content/25">
+                    <BlockThumbnail slug={category.slug} />
+                  </div>
+                  <p className="mt-3 font-medium">
+                    {category.title}{" "}
+                    <span className="text-base-content/50 tabular-nums">
+                      {category.blocks.length}
+                    </span>
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
