@@ -92,7 +92,7 @@ export const registry = {
   },
   calendar: {
     file: "data-display/calendar/calendar.tsx",
-    dependencies: baseDependency,
+    dependencies: [...baseDependency, "react-day-picker"],
     isClient: false,
   },
   card: {
@@ -310,7 +310,9 @@ export const registry = {
   },
   "theme-controller": {
     file: "effects/theme-controller/theme-controller.tsx",
-    dependencies: baseDependency,
+    dependencies: [...baseDependency, "lucide-react"],
+    // Other jsx-daisyui components this one imports.
+    registryDependencies: ["swap"],
     isClient: true,
   },
 };

@@ -18,9 +18,18 @@ export function getRegistryComponent(name: string) {
     return null;
   }
 
+  const registryDependencies: string[] = component.registryDependencies ?? [];
+
+  // In the registry a component imports another as "../swap"; installed side
+  // by side in components/ui it becomes "./swap".
+  for (const dep of registryDependencies) {
+    source = source.replaceAll(`from "../${dep}"`, `from "./${dep}"`);
+  }
+
   return {
     source,
     dependencies: component.dependencies,
+    registryDependencies,
     isClient: component.isClient,
   };
 }
