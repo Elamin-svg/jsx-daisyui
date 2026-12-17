@@ -3,6 +3,7 @@
 import Badge from "@registry/components/react/data-display/badge";
 import Button from "@registry/components/react/forms/button";
 import { Input } from "@registry/components/react/forms/input";
+import Join from "@registry/components/react/layout/join";
 
 const STATS = [
   { value: "12k+", label: "Teams shipping" },
@@ -27,23 +28,25 @@ export function BlockHero() {
         </p>
 
         <form
-          className="join mt-8 w-full max-w-md"
+          className="mt-8 w-full max-w-md"
           onSubmit={(event) => event.preventDefault()}
         >
           <label htmlFor="hero-email" className="sr-only">
             Email address
           </label>
-          <Input
-            id="hero-email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@company.com"
-            className="join-item w-full"
-          />
-          <Button type="submit" color="primary" className="join-item">
-            Get early access
-          </Button>
+          <Join className="w-full">
+            <Input
+              id="hero-email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@company.com"
+              className="join-item w-full"
+            />
+            <Button type="submit" color="primary" className="join-item">
+              Get early access
+            </Button>
+          </Join>
         </form>
         <p className="mt-3 text-sm text-base-content/60">
           Free for 14 days. No credit card required.
