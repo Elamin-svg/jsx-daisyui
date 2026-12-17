@@ -5268,6 +5268,282 @@ export function TabsLift() {
   );
 }
 `,
+  "block-auth-magic": `"use client";
+
+import { useState } from "react";
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export function BlockAuthMagic() {
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  return (
+    <section className="grid w-full place-items-center bg-base-200 px-6 py-20">
+      <div className="w-full max-w-sm text-center">
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-base-100 text-primary shadow-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-6" aria-hidden="true">
+            <path d="M3 6h18v12H3zM3 7l9 6 9-6" />
+          </svg>
+        </span>
+
+        {sentTo ? (
+          <div aria-live="polite">
+            <h2 className="mt-6 text-2xl font-bold">Check your inbox</h2>
+            <p className="mt-2 text-pretty text-base-content/70">
+              We sent a sign-in link to <span className="font-medium text-base-content">{sentTo}</span>. It
+              expires in 15 minutes.
+            </p>
+            <Button variant="ghost" size="sm" className="mt-6" onClick={() => setSentTo(null)}>
+              Use a different email
+            </Button>
+          </div>
+        ) : (
+          <div>
+            <h2 className="mt-6 text-2xl font-bold">Sign in without a password</h2>
+            <p className="mt-2 text-pretty text-base-content/70">
+              Enter your email and we&apos;ll send you a link that signs you in.
+            </p>
+            <form
+              className="mt-8 flex flex-col gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                setSentTo(String(data.get("email")));
+              }}
+            >
+              <label htmlFor="magic-email" className="sr-only">
+                Email address
+              </label>
+              <Input id="magic-email" name="email" type="email" autoComplete="email" required placeholder="you@company.com" className="w-full" />
+              <Button type="submit" color="primary" block>
+                Email me a link
+              </Button>
+            </form>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+`,
+  "block-auth-otp": `"use client";
+
+import { useRef } from "react";
+import { Card } from "@/components/ui/card";
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+const LENGTH = 6;
+
+export function BlockAuthOtp() {
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+
+  function handleInput(index: number, input: HTMLInputElement) {
+    const digits = input.value.replace(/\\D/g, "");
+    if (digits.length <= 2) {
+      // Typed one digit (possibly over an existing one): keep the newest.
+      input.value = digits.slice(-1);
+      if (input.value) inputs.current[index + 1]?.focus();
+      return;
+    }
+    // A pasted or autofilled code: spread it across the following boxes.
+    digits.split("").slice(0, LENGTH - index).forEach((digit, offset) => {
+      const box = inputs.current[index + offset];
+      if (box) box.value = digit;
+    });
+    inputs.current[Math.min(index + digits.length, LENGTH - 1)]?.focus();
+  }
+
+  function handleKeyDown(index: number, event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Backspace" && !event.currentTarget.value && index > 0) {
+      inputs.current[index - 1]?.focus();
+    }
+  }
+
+  return (
+    <section className="grid w-full place-items-center bg-base-200 px-6 py-16">
+      <Card variant="border" className="w-full max-w-md border-base-300">
+        <Card.Body centered className="gap-5 sm:p-8">
+          <div>
+            <h2 className="text-2xl font-bold">Enter your code</h2>
+            <p className="mt-1 text-sm text-pretty text-base-content/70">
+              We sent a 6-digit code to <span className="font-medium text-base-content">you@company.com</span>.
+            </p>
+          </div>
+
+          <form className="flex w-full flex-col gap-6" onSubmit={(event) => event.preventDefault()}>
+            <fieldset className="flex justify-center gap-2">
+              <legend className="sr-only">Verification code</legend>
+              {Array.from({ length: LENGTH }, (_, index) => (
+                <Input
+                  key={index}
+                  ref={(element) => {
+                    inputs.current[index] = element;
+                  }}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete={index === 0 ? "one-time-code" : "off"}
+                  maxLength={LENGTH}
+                  aria-label={\`Digit \${index + 1}\`}
+                  className="size-12 px-0 text-center text-xl font-semibold tabular-nums sm:size-14"
+                  onChange={(event) => handleInput(index, event.target)}
+                  onKeyDown={(event) => handleKeyDown(index, event)}
+                  onFocus={(event) => event.target.select()}
+                />
+              ))}
+            </fieldset>
+            <Button type="submit" color="primary" block>
+              Verify
+            </Button>
+          </form>
+
+          <p className="text-sm text-base-content/70">
+            Didn&apos;t get it?{" "}
+            <Button type="button" variant="link" color="primary" size="sm" className="h-auto min-h-0 px-0 align-baseline font-medium">
+              Send a new code
+            </Button>
+          </p>
+        </Card.Body>
+      </Card>
+    </section>
+  );
+}
+`,
+  "block-auth-signup": `"use client";
+
+import { Card } from "@/components/ui/card";
+import Button from "@/components/ui/button";
+import Checkbox from "@/components/ui/checkbox";
+import { Fieldset } from "@/components/ui/fieldset";
+import { Input } from "@/components/ui/input";
+import Link from "@/components/ui/link";
+
+export function BlockAuthSignup() {
+  return (
+    <section className="grid w-full place-items-center bg-base-200 px-6 py-16">
+      <Card variant="border" className="w-full max-w-md border-base-300">
+        <Card.Body className="gap-5 sm:p-8">
+          <div>
+            <h2 className="text-2xl font-bold">Create your account</h2>
+            <p className="mt-1 text-sm text-base-content/70">Free for 14 days. No card required.</p>
+          </div>
+
+          <form className="flex flex-col gap-1" onSubmit={(event) => event.preventDefault()}>
+            <Fieldset className="py-1">
+              <Fieldset.Legend>Full name</Fieldset.Legend>
+              <Input name="name" autoComplete="name" required className="w-full" />
+            </Fieldset>
+            <Fieldset className="py-1">
+              <Fieldset.Legend>Work email</Fieldset.Legend>
+              <Input type="email" name="email" autoComplete="email" required className="w-full" />
+            </Fieldset>
+            <Fieldset className="py-1">
+              <Fieldset.Legend>Password</Fieldset.Legend>
+              <Input type="password" name="password" autoComplete="new-password" minLength={8} required className="w-full" />
+              <Fieldset.Description>At least 8 characters.</Fieldset.Description>
+            </Fieldset>
+            <label className="mt-2 flex items-start gap-3 text-sm text-base-content/70">
+              <Checkbox required size="sm" className="mt-0.5" />
+              <span>
+                I agree to the{" "}
+                <Link href="#">
+                  terms
+                </Link>{" "}
+                and{" "}
+                <Link href="#">
+                  privacy policy
+                </Link>
+                .
+              </span>
+            </label>
+            <Button type="submit" color="primary" block className="mt-4">
+              Create account
+            </Button>
+          </form>
+
+          <p className="text-center text-sm text-base-content/70">
+            Already have an account?{" "}
+            <Link href="#" color="primary" className="font-medium">
+              Sign in
+            </Link>
+          </p>
+        </Card.Body>
+      </Card>
+    </section>
+  );
+}
+`,
+  "block-auth-split": `"use client";
+
+import Button from "@/components/ui/button";
+import { Fieldset } from "@/components/ui/fieldset";
+import { Input } from "@/components/ui/input";
+import Link from "@/components/ui/link";
+
+export function BlockAuthSplit() {
+  return (
+    <section className="grid min-h-[40rem] w-full bg-base-100 lg:grid-cols-2">
+      <div className="flex flex-col px-6 py-10 sm:px-12">
+        <a href="#" className="flex items-center gap-2 text-lg font-bold">
+          <svg viewBox="0 0 24 24" fill="currentColor" className="size-7 text-primary" aria-hidden="true">
+            <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+          </svg>
+          Lumen
+        </a>
+
+        <div className="mx-auto my-auto w-full max-w-sm py-12">
+          <h2 className="text-3xl font-bold tracking-tight">Sign in</h2>
+          <p className="mt-2 text-base-content/70">Good to see you again.</p>
+
+          <form className="mt-8 flex flex-col gap-1" onSubmit={(event) => event.preventDefault()}>
+            <Fieldset className="py-1">
+              <Fieldset.Legend>Email</Fieldset.Legend>
+              <Input type="email" name="email" autoComplete="email" required className="w-full" />
+            </Fieldset>
+            <Fieldset className="py-1">
+              <Fieldset.Legend className="flex w-full justify-between">
+                Password
+                <Link href="#" variant="hover" className="text-xs font-normal text-base-content/70">
+                  Forgot password?
+                </Link>
+              </Fieldset.Legend>
+              <Input type="password" name="password" autoComplete="current-password" required className="w-full" />
+            </Fieldset>
+            <Button type="submit" color="primary" block className="mt-4">
+              Sign in
+            </Button>
+          </form>
+
+          <p className="mt-6 text-sm text-base-content/70">
+            New here?{" "}
+            <Link href="#" color="primary" className="font-medium">
+              Create an account
+            </Link>
+          </p>
+        </div>
+      </div>
+
+      <div className="relative hidden p-3 lg:block">
+        <div className="relative size-full overflow-hidden rounded-box">
+          <img
+            src="/images/blocks/photo-violet.svg"
+            alt=""
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-neutral/90 via-neutral/20 to-transparent" />
+          <figure className="absolute inset-x-0 bottom-0 p-10 text-neutral-content">
+            <blockquote className="text-xl font-medium text-balance">
+              &ldquo;Lumen is the first tool our whole company opens every
+              morning.&rdquo;
+            </blockquote>
+            <figcaption className="mt-4 text-sm text-neutral-content/80">Maya Lindqvist, Northwind</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
   "block-login": `"use client";
 
 import { Card } from "@/components/ui/card";
@@ -5276,6 +5552,7 @@ import Checkbox from "@/components/ui/checkbox";
 import { Fieldset } from "@/components/ui/fieldset";
 import { Input } from "@/components/ui/input";
 import Divider from "@/components/ui/divider";
+import Link from "@/components/ui/link";
 
 export function BlockLogin() {
   return (
@@ -5328,9 +5605,9 @@ export function BlockLogin() {
                 <label htmlFor="login-password" className="label">
                   Password
                 </label>
-                <a href="#" className="link link-hover text-xs">
+                <Link href="#" variant="hover" className="text-xs">
                   Forgot password?
-                </a>
+                </Link>
               </div>
               <Input
                 id="login-password"
@@ -5353,12 +5630,900 @@ export function BlockLogin() {
 
           <p className="text-center text-sm text-base-content/70">
             No account yet?{" "}
-            <a href="#" className="link link-primary">
+            <Link href="#" color="primary">
               Create one
-            </a>
+            </Link>
           </p>
         </Card.Body>
       </Card>
+    </section>
+  );
+}
+`,
+  "block-contact-cards": `import Link from "@/components/ui/link";
+
+const CHANNELS = [
+  { title: "Sales", description: "Plans, quotes and team demos.", action: "sales@lumen.example", href: "mailto:sales@lumen.example", icon: "M4 19V9m6 10V5m6 14v-7m4 7H2" },
+  { title: "Support", description: "Help with your account or a bug.", action: "Open a ticket", href: "#", icon: "M4 5h16v11H8l-4 4V5Z" },
+  { title: "Press", description: "Logos, photos and interviews.", action: "press@lumen.example", href: "mailto:press@lumen.example", icon: "M5 4h11l3 3v13H5V4Zm4 6h6m-6 4h6" },
+];
+
+export function BlockContactCards() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">How can we help?</h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Reach the right team directly. Most questions get an answer the same day.
+          </p>
+        </div>
+
+        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          {CHANNELS.map((channel) => (
+            <li key={channel.title} className="flex flex-col rounded-box border border-base-300 p-6">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-6 text-primary" aria-hidden="true">
+                <path d={channel.icon} />
+              </svg>
+              <h3 className="mt-6 text-lg font-semibold">{channel.title}</h3>
+              <p className="mt-1 grow text-base-content/70">{channel.description}</p>
+              <Link href={channel.href} color="primary" variant="hover" className="mt-6 font-medium">
+                {channel.action}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-contact-faq": `"use client";
+
+import { Accordion } from "@/components/ui/accordion";
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import Textarea from "@/components/ui/textarea";
+
+const FAQS = [
+  { q: "When will I hear back?", a: "Within one business day, usually much sooner." },
+  { q: "Can I book a call instead?", a: "Yes, mention a few times that suit you in your message." },
+  { q: "Do you work with agencies?", a: "We have a partner program with shared billing and co-branding." },
+];
+
+export function BlockContactFaq() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Send us a note</h2>
+          <form className="mt-8 flex flex-col gap-3" onSubmit={(event) => event.preventDefault()}>
+            <label htmlFor="contact-faq-email" className="sr-only">
+              Email
+            </label>
+            <Input id="contact-faq-email" type="email" autoComplete="email" required placeholder="Email" className="w-full" />
+            <label htmlFor="contact-faq-message" className="sr-only">
+              Message
+            </label>
+            <Textarea id="contact-faq-message" rows={5} required placeholder="How can we help?" className="w-full" />
+            <Button type="submit" color="primary" className="self-start">
+              Send message
+            </Button>
+          </form>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-semibold">Before you write</h3>
+          <Accordion className="mt-2">
+            {FAQS.map((faq) => (
+              <Accordion.Item key={faq.q} icon="arrow">
+                <Accordion.Trigger>{faq.q}</Accordion.Trigger>
+                <Accordion.Content className="text-base text-base-content/70">{faq.a}</Accordion.Content>
+              </Accordion.Item>
+            ))}
+          </Accordion>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-contact-form": `"use client";
+
+import Button from "@/components/ui/button";
+import Checkbox from "@/components/ui/checkbox";
+import { Fieldset } from "@/components/ui/fieldset";
+import { Input } from "@/components/ui/input";
+import Textarea from "@/components/ui/textarea";
+import Link from "@/components/ui/link";
+
+export function BlockContactForm() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-xl">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Get in touch</h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Tell us a bit about your project. We reply within one business day.
+          </p>
+        </div>
+
+        <form className="mt-10 grid gap-4 sm:grid-cols-2" onSubmit={(event) => event.preventDefault()}>
+          <Fieldset className="py-0">
+            <Fieldset.Legend>First name</Fieldset.Legend>
+            <Input name="first-name" autoComplete="given-name" required className="w-full" />
+          </Fieldset>
+          <Fieldset className="py-0">
+            <Fieldset.Legend>Last name</Fieldset.Legend>
+            <Input name="last-name" autoComplete="family-name" required className="w-full" />
+          </Fieldset>
+          <Fieldset className="py-0 sm:col-span-2">
+            <Fieldset.Legend>Email</Fieldset.Legend>
+            <Input type="email" name="email" autoComplete="email" required className="w-full" />
+          </Fieldset>
+          <Fieldset className="py-0 sm:col-span-2">
+            <Fieldset.Legend>Message</Fieldset.Legend>
+            <Textarea name="message" rows={5} required className="w-full" placeholder="What are you working on?" />
+          </Fieldset>
+          <label className="flex items-start gap-3 text-sm text-base-content/70 sm:col-span-2">
+            <Checkbox required className="mt-0.5" />
+            <span>
+              I agree to the{" "}
+              <Link href="#">
+                privacy policy
+              </Link>
+              .
+            </span>
+          </label>
+          <Button type="submit" color="primary" className="sm:col-span-2">
+            Send message
+          </Button>
+        </form>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-contact-locations": `import Link from "@/components/ui/link";
+import Button from "@/components/ui/button";
+
+const OFFICES = [
+  { city: "Berlin", address: "Torstraße 1, 10119 Berlin", hours: "Mon–Fri, 9:00–18:00", image: "/images/blocks/photo-cool.svg" },
+  { city: "Lisbon", address: "Rua Augusta 100, 1100-053 Lisbon", hours: "Mon–Fri, 9:00–18:00", image: "/images/blocks/photo-warm.svg" },
+];
+
+export function BlockContactLocations() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Visit us</h2>
+          <p className="text-base-content/70">
+            Or write to{" "}
+            <Link href="mailto:hello@lumen.example" className="font-medium text-base-content">
+              hello@lumen.example
+            </Link>
+          </p>
+        </div>
+
+        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+          {OFFICES.map((office) => (
+            <li key={office.city} className="overflow-hidden rounded-box bg-base-100 shadow-sm">
+              <img src={office.image} alt={\`The \${office.city} office\`} className="aspect-[16/9] w-full object-cover" />
+              <div className="p-6">
+                <h3 className="text-xl font-semibold">{office.city}</h3>
+                <address className="mt-2 text-base-content/70 not-italic">{office.address}</address>
+                <p className="mt-1 text-sm text-base-content/60">{office.hours}</p>
+                <Button variant="outline" size="sm" className="mt-5">
+                  Get directions
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-contact-split": `"use client";
+
+import Button from "@/components/ui/button";
+import { Fieldset } from "@/components/ui/fieldset";
+import { Input } from "@/components/ui/input";
+import Select from "@/components/ui/select";
+import Textarea from "@/components/ui/textarea";
+
+const DETAILS = [
+  { label: "Email", value: "hello@lumen.example", icon: "M3 6h18v12H3zM3 7l9 6 9-6" },
+  { label: "Phone", value: "+49 30 1234 5678", icon: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" },
+  { label: "Office", value: "Torstraße 1, 10119 Berlin", icon: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" },
+];
+
+export function BlockContactSplit() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Talk to our team</h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Questions about plans, a demo for your team or help with a
+            migration. Pick whatever is easiest.
+          </p>
+          <ul className="mt-10 flex flex-col gap-6">
+            {DETAILS.map((item) => (
+              <li key={item.label} className="flex gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-field bg-base-100 text-primary shadow-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+                    <path d={item.icon} />
+                  </svg>
+                </span>
+                <div>
+                  <p className="text-sm text-base-content/60">{item.label}</p>
+                  <p className="font-medium">{item.value}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <form className="rounded-box bg-base-100 p-6 shadow-sm sm:p-8" onSubmit={(event) => event.preventDefault()}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Fieldset className="py-0">
+              <Fieldset.Legend>Name</Fieldset.Legend>
+              <Input name="name" autoComplete="name" required className="w-full" />
+            </Fieldset>
+            <Fieldset className="py-0">
+              <Fieldset.Legend>Work email</Fieldset.Legend>
+              <Input type="email" name="email" autoComplete="email" required className="w-full" />
+            </Fieldset>
+            <Fieldset className="py-0 sm:col-span-2">
+              <Fieldset.Legend>Topic</Fieldset.Legend>
+              <Select name="topic" defaultValue="demo" className="w-full">
+                <option value="demo">Book a demo</option>
+                <option value="pricing">Pricing question</option>
+                <option value="migration">Help with migration</option>
+                <option value="other">Something else</option>
+              </Select>
+            </Fieldset>
+            <Fieldset className="py-0 sm:col-span-2">
+              <Fieldset.Legend>Message</Fieldset.Legend>
+              <Textarea name="message" rows={4} className="w-full" />
+            </Fieldset>
+          </div>
+          <Button type="submit" color="primary" block className="mt-6">
+            Send
+          </Button>
+        </form>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-cta-app": `import { MockupPhone } from "@/components/ui/mockup";
+import Button from "@/components/ui/button";
+
+const STORES = [
+  { label: "App Store", sub: "Download on the" },
+  { label: "Google Play", sub: "Get it on" },
+];
+
+export function BlockCtaApp() {
+  return (
+    <section className="w-full overflow-hidden bg-base-200 px-6 pt-16 sm:pt-24">
+      <div className="mx-auto grid max-w-6xl items-end gap-12 md:grid-cols-2">
+        <div className="pb-16 md:self-center md:pb-24">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Your gym in your pocket
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Book classes, track every set and get plans that adapt to how your
+            week actually went.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {STORES.map((store) => (
+              <Button key={store.label} color="neutral" className="h-auto gap-3 py-2 text-start">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-6" aria-hidden="true">
+                  <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                  <path d="M11 18h2" />
+                </svg>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[0.65rem] font-normal opacity-80">{store.sub}</span>
+                  <span className="text-base">{store.label}</span>
+                </span>
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-center">
+          <MockupPhone className="-mb-40 scale-90 sm:-mb-32 sm:scale-100">
+            <MockupPhone.Camera />
+            <MockupPhone.Display>
+              <img
+                src="/images/blocks/ui-phone.svg"
+                alt="The app showing today's workout"
+                className="size-full object-cover"
+              />
+            </MockupPhone.Display>
+          </MockupPhone>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-cta-banner": `import Button from "@/components/ui/button";
+
+export function BlockCtaBanner() {
+  return (
+    <section className="relative isolate w-full overflow-hidden px-6 py-24 sm:py-32">
+      <img
+        src="/images/blocks/photo-dark.svg"
+        alt=""
+        className="absolute inset-0 -z-10 size-full object-cover"
+      />
+      <div className="absolute inset-0 -z-10 bg-neutral/70" />
+
+      <div className="mx-auto max-w-2xl text-center text-neutral-content">
+        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+          Work from a desk with a view
+        </h2>
+        <p className="mt-4 text-lg text-pretty text-neutral-content/80">
+          Day passes from €19 in 60 coworking spaces across Europe. Book in the
+          morning, sit down by lunch.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button color="primary">Find a space</Button>
+          <Button variant="outline" className="border-neutral-content/40 text-neutral-content hover:border-neutral-content hover:bg-neutral-content/10">
+            List your space
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-cta-card": `import Button from "@/components/ui/button";
+
+export function BlockCtaCard() {
+  return (
+    <section className="w-full bg-base-200 px-4 py-16 sm:px-6 sm:py-24">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 rounded-box bg-primary p-8 text-primary-content shadow-lg sm:p-12 lg:flex-row lg:items-center">
+        <div className="max-w-xl">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Ready when your team is
+          </h2>
+          <p className="mt-3 text-lg text-pretty text-primary-content/80">
+            Invite your team, import your work and be up and running before
+            your next standup.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <Button className="border-none bg-primary-content text-primary hover:bg-primary-content/90">
+            Start free trial
+          </Button>
+          <Button variant="ghost" className="text-primary-content hover:bg-primary-content/10">
+            Book a demo
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-cta-newsletter": `"use client";
+
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export function BlockCtaNewsletter() {
+  return (
+    <section className="w-full bg-base-100 px-4 py-16 sm:px-6 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-8 rounded-box bg-base-200 p-6 sm:p-12 lg:grid-cols-2 lg:items-center">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Get the recipe of the week
+          </h2>
+          <p className="mt-3 text-lg text-pretty text-base-content/70">
+            One tested recipe every Sunday, with a shopping list you can send to
+            your phone.
+          </p>
+        </div>
+
+        <div>
+          <form
+            className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_max-content]"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <label htmlFor="cta-email" className="sr-only">
+              Email address
+            </label>
+            <Input id="cta-email" type="email" required autoComplete="email" placeholder="you@example.com" className="w-full" />
+            <Button type="submit" color="primary">
+              Send me recipes
+            </Button>
+          </form>
+          <p className="mt-3 text-sm text-base-content/60">
+            Join 31,000 home cooks. Unsubscribe with one click.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-cta-split": `import Button from "@/components/ui/button";
+
+export function BlockCtaSplit() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-16">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Your first 100 orders are on us
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Open your shop today and we waive all transaction fees until your
+            hundredth sale.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button color="primary">Open your shop</Button>
+            <Button variant="outline">Talk to sales</Button>
+          </div>
+        </div>
+        <img
+          src="/images/blocks/photo-warm.svg"
+          alt="Packed orders ready to ship"
+          className="aspect-[4/3] w-full rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+        />
+      </div>
+    </section>
+  );
+}
+`,
+  "block-faq-accordion": `import { Accordion } from "@/components/ui/accordion";
+import Button from "@/components/ui/button";
+
+const FAQS = [
+  { q: "Is there a free plan?", a: "Yes. The free plan includes up to three projects and two team members, with no time limit." },
+  { q: "Can I change plans later?", a: "Any time. Upgrades apply right away; downgrades take effect at the end of your billing period." },
+  { q: "Where is my data stored?", a: "In the EU by default, with a US region available on the Business plan. Data is encrypted at rest and in transit." },
+  { q: "Do you offer discounts for non-profits?", a: "Registered non-profits and schools get 50% off any paid plan. Write to us with proof of status." },
+  { q: "How do I cancel?", a: "From Settings → Billing. You keep access until the end of the period and can export everything." },
+];
+
+export function BlockFaqAccordion() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-2xl">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Frequently asked questions
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Everything about plans, billing and your data.
+          </p>
+        </div>
+
+        <Accordion joined className="mt-10 w-full">
+          {FAQS.map((faq, index) => (
+            <Accordion.Item key={faq.q} joined icon="plus" defaultOpen={index === 0}>
+              <Accordion.Trigger>{faq.q}</Accordion.Trigger>
+              <Accordion.Content className="text-base-content/70">{faq.a}</Accordion.Content>
+            </Accordion.Item>
+          ))}
+        </Accordion>
+
+        <div className="mt-12 text-center">
+          <h3 className="text-xl font-semibold">Still have questions?</h3>
+          <p className="mt-2 text-base-content/70">We reply within a few hours, every day.</p>
+          <Button variant="outline" className="mt-5">
+            Contact support
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-faq-contact": `import { Accordion } from "@/components/ui/accordion";
+import { Avatar } from "@/components/ui/avatar";
+import Button from "@/components/ui/button";
+
+const FAQS = [
+  { q: "What does onboarding include?", a: "A kickoff call, data import from your current tool and two training sessions for your team." },
+  { q: "Can we try it with real data?", a: "Yes. Every trial runs on a private workspace you can keep if you decide to buy." },
+  { q: "Do you sign a DPA?", a: "We sign our standard DPA on request and review custom terms for Enterprise plans." },
+  { q: "Is SSO included?", a: "SAML and SCIM come with the Business and Enterprise plans at no extra cost." },
+];
+
+export function BlockFaqContact() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          Questions from buyers
+        </h2>
+
+        <div className="mt-10 grid gap-8 lg:grid-cols-[3fr_2fr]">
+          <Accordion>
+            {FAQS.map((faq, index) => (
+              <Accordion.Item key={faq.q} icon="plus" defaultOpen={index === 0} className="first:mt-0">
+                <Accordion.Trigger>{faq.q}</Accordion.Trigger>
+                <Accordion.Content className="text-base text-base-content/70">{faq.a}</Accordion.Content>
+              </Accordion.Item>
+            ))}
+          </Accordion>
+
+          <aside className="flex flex-col rounded-box bg-base-200 p-6 sm:p-8 lg:self-start">
+            <Avatar
+              src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"
+              alt=""
+              size="sm"
+              status="online"
+            />
+            <h3 className="mt-5 text-xl font-semibold">Talk to Nora from sales</h3>
+            <p className="mt-2 text-base-content/70">
+              A 20-minute call to see if we fit your team. No slides, just your
+              questions.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button color="primary">Book a call</Button>
+              <Button variant="ghost">Email us</Button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-faq-grid": `import Link from "@/components/ui/link";
+
+const FAQS = [
+  { q: "Who is the course for?", a: "Developers with some JavaScript experience who want to build and ship full apps on their own." },
+  { q: "How long do I have access?", a: "Forever, including every future update to the course material." },
+  { q: "Is there a certificate?", a: "Yes. Finish the final project and you receive a certificate with a link employers can verify." },
+  { q: "Can my employer pay?", a: "We issue invoices with your company details and accept bank transfer for team licenses." },
+  { q: "What if it isn't for me?", a: "Ask for a refund within 30 days and you get every cent back, no questions asked." },
+  { q: "Do I get help when stuck?", a: "Post in the community and a mentor answers within 24 hours on weekdays." },
+];
+
+export function BlockFaqGrid() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Before you enroll
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            The questions students ask us most, all in one place.
+          </p>
+        </div>
+
+        <dl className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+          {FAQS.map((faq) => (
+            <div key={faq.q}>
+              <dt className="font-semibold">{faq.q}</dt>
+              <dd className="mt-2 text-pretty text-base-content/70">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-14 text-base-content/70">
+          Something else?{" "}
+          <Link href="#" color="primary" className="font-medium">
+            Email the team
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-faq-icons": `const FAQS = [
+  { q: "Is my money insured?", a: "Deposits are protected up to €100,000 by the national deposit guarantee scheme.", icon: "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" },
+  { q: "Are there monthly fees?", a: "No. The standard account is free; you only pay for optional premium features.", icon: "M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7" },
+  { q: "How fast are transfers?", a: "Instant between accounts and within 10 seconds to most banks in Europe.", icon: "M13 3 5 14h6l-1 7 8-11h-6l1-7Z" },
+  { q: "Can I use it abroad?", a: "Pay in 150 currencies at the real exchange rate with no card fees.", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z" },
+  { q: "What if I lose my card?", a: "Freeze it in the app in one tap and order a new one, delivered in 3 days.", icon: "M3 7h18v10H3zM3 11h18" },
+  { q: "How do I reach support?", a: "In-app chat, 24/7, with a real person and an average reply in 3 minutes.", icon: "M4 5h16v11H8l-4 4V5Z" },
+];
+
+export function BlockFaqIcons() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Banking questions, plainly answered
+          </h2>
+        </div>
+
+        <dl className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {FAQS.map((faq) => (
+            <div key={faq.q} className="flex flex-col items-center text-center">
+              <span className="grid size-12 place-items-center rounded-full bg-base-100 text-primary shadow-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+                  <path d={faq.icon} />
+                </svg>
+              </span>
+              <dt className="mt-4 font-semibold">{faq.q}</dt>
+              <dd className="mt-2 max-w-xs text-pretty text-base-content/70">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-faq-split": `import { Accordion } from "@/components/ui/accordion";
+import Button from "@/components/ui/button";
+
+const FAQS = [
+  { q: "How long does shipping take?", a: "Orders ship within one business day. Delivery takes 2–4 days in the EU and 5–8 days elsewhere." },
+  { q: "What is your return policy?", a: "Return any unused item within 30 days for a full refund. Return shipping is free in the EU." },
+  { q: "Are your materials sustainable?", a: "All fabrics are certified organic or recycled. We publish the full supplier list on our impact page." },
+  { q: "Do you ship internationally?", a: "We ship to 46 countries. Duties are included in the price at checkout, so there are no surprises." },
+  { q: "How do I find my size?", a: "Each product page has a size guide with measurements in cm and inches, plus notes on fit from our team." },
+];
+
+export function BlockFaqSplit() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div className="lg:sticky lg:top-8 lg:self-start">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Questions, answered
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Shipping, returns and sizing. Can&apos;t find what you need? Our team
+            is here seven days a week.
+          </p>
+          <Button color="primary" className="mt-6">
+            Chat with us
+          </Button>
+        </div>
+
+        <Accordion className="-mt-2">
+          {FAQS.map((faq) => (
+            <Accordion.Item key={faq.q} icon="arrow" className="border-none shadow-sm">
+              <Accordion.Trigger>{faq.q}</Accordion.Trigger>
+              <Accordion.Content className="text-base text-base-content/70">{faq.a}</Accordion.Content>
+            </Accordion.Item>
+          ))}
+        </Accordion>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-features-bento": `import { MockupBrowser } from "@/components/ui/mockup";
+import Status from "@/components/ui/status";
+
+export function BlockFeaturesBento() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Built for teams that ship every day
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Previews, checks and rollbacks for every change, without a single
+            config file.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-4 md:grid-cols-3 md:grid-rows-2">
+          <article className="flex flex-col overflow-hidden rounded-box bg-base-100 shadow-sm md:col-span-2 md:row-span-2">
+            <div className="p-6 sm:p-8">
+              <h3 className="text-xl font-semibold">A preview for every pull request</h3>
+              <p className="mt-2 max-w-md text-base-content/70">
+                Each branch gets its own URL, so reviewers see the change
+                instead of reading about it.
+              </p>
+            </div>
+            <div className="mt-auto px-6 sm:px-8">
+              <MockupBrowser className="rounded-b-none border-b-0 bg-base-200">
+                <MockupBrowser.Toolbar url="fix-checkout.preview.app" className="text-sm" />
+                <img
+                  src="/images/blocks/ui-dashboard.svg"
+                  alt=""
+                  className="aspect-[16/8] w-full object-cover"
+                />
+              </MockupBrowser>
+            </div>
+          </article>
+
+          <article className="rounded-box bg-base-100 p-6 shadow-sm">
+            <p className="text-4xl font-bold tabular-nums">38s</p>
+            <h3 className="mt-3 font-semibold">Median build time</h3>
+            <p className="mt-1 text-sm text-base-content/70">
+              Caching that remembers what didn&apos;t change.
+            </p>
+          </article>
+
+          <article className="rounded-box bg-neutral p-6 text-neutral-content shadow-sm">
+            <div className="flex gap-1" aria-hidden="true">
+              <Status color="success" />
+              <Status color="success" />
+              <Status color="success" />
+              <Status color="error" />
+              <Status color="success" />
+            </div>
+            <h3 className="mt-4 font-semibold">One-click rollback</h3>
+            <p className="mt-1 text-sm text-neutral-content/70">
+              A bad deploy is one button away from the last good one.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-features-cards": `import { Card } from "@/components/ui/card";
+import Link from "@/components/ui/link";
+
+const CARDS = [
+  {
+    title: "Book in two taps",
+    description: "Pick a time that suits you; we confirm right away.",
+    image: "/images/blocks/photo-green.svg",
+  },
+  {
+    title: "Chefs you can talk to",
+    description: "Ask about allergies or swaps before you order.",
+    image: "/images/blocks/photo-warm.svg",
+  },
+  {
+    title: "Delivered still warm",
+    description: "Insulated boxes and routes planned around your door.",
+    image: "/images/blocks/photo-rose.svg",
+  },
+];
+
+export function BlockFeaturesCards() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Restaurant food, on your schedule
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            We work with 40 local kitchens. You choose the dish and the time.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {CARDS.map((card) => (
+            <Card key={card.title} variant="border" className="border-base-300">
+              <figure className="p-2 pb-0">
+                <img
+                  src={card.image}
+                  alt=""
+                  className="aspect-[4/3] w-full rounded-[calc(var(--radius-box)-0.5rem)] object-cover"
+                />
+              </figure>
+              <Card.Body>
+                <Card.Title>{card.title}</Card.Title>
+                <p className="text-base-content/70">{card.description}</p>
+                <Link href="#" color="primary" variant="hover" className="mt-2 text-sm font-medium">
+                  Learn more
+                </Link>
+              </Card.Body>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-features-list": `const ITEMS = [
+  {
+    title: "Draft in your own voice",
+    description: "Write once; we keep your tone across every channel.",
+    icon: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
+  },
+  {
+    title: "Schedule a month ahead",
+    description: "Drag posts onto a calendar and they go out on time.",
+    icon: "M7 3v3m10-3v3M4 9h16M5 5h14v15H5V5Z",
+  },
+  {
+    title: "Learn what works",
+    description: "Weekly reports show which posts brought people back.",
+    icon: "M4 19V9m6 10V5m6 14v-7m4 7H2",
+  },
+];
+
+export function BlockFeaturesList() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-16">
+        <img
+          src="/images/blocks/photo-violet.svg"
+          alt="A team planning content around a table"
+          className="aspect-[4/5] w-full rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10 md:order-last"
+        />
+
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Plan, write and publish without switching tabs
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            One place for the whole content calendar, from first idea to the
+            numbers after it goes live.
+          </p>
+
+          <ul className="mt-10 flex flex-col gap-8">
+            {ITEMS.map((item) => (
+              <li key={item.title} className="flex gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-field bg-base-100 text-primary shadow-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+                    <path d={item.icon} />
+                  </svg>
+                </span>
+                <div>
+                  <h3 className="font-semibold">{item.title}</h3>
+                  <p className="mt-1 text-base-content/70">{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-features-split": `import Button from "@/components/ui/button";
+
+export function BlockFeaturesSplit() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-16">
+        <div>
+          <p className="text-sm font-semibold text-primary">Reporting</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Reports your finance team will actually open
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Every number links back to the transaction behind it. Share a live
+            report instead of exporting another spreadsheet.
+          </p>
+
+          <dl className="mt-8 grid grid-cols-2 gap-6">
+            <div>
+              <dt className="text-sm text-base-content/60">Faster month-end close</dt>
+              <dd className="order-first text-3xl font-bold tabular-nums">3×</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-base-content/60">Hours saved per week</dt>
+              <dd className="order-first text-3xl font-bold tabular-nums">11</dd>
+            </div>
+          </dl>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button color="primary">Try reporting</Button>
+            <Button variant="link" className="px-0">
+              See an example report
+            </Button>
+          </div>
+        </div>
+
+        <img
+          src="/images/blocks/ui-dashboard-warm.svg"
+          alt="A laptop on a desk showing charts"
+          className="aspect-square w-full rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+        />
+      </div>
     </section>
   );
 }
@@ -5470,11 +6635,573 @@ export function BlockFeatures() {
   );
 }
 `,
+  "block-footer-centered": `import { Footer } from "@/components/ui/footer";
+import Link from "@/components/ui/link";
+
+const LINKS = ["About", "Blog", "Jobs", "Press", "Privacy", "Terms"];
+
+const SOCIAL = [
+  { label: "GitHub", path: "M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" },
+  { label: "LinkedIn", path: "M4.5 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM3 9h3v12H3V9Zm6 0h3v1.7c.5-.9 1.7-1.9 3.5-1.9 3.6 0 4.5 2.2 4.5 5.3V21h-3v-6.2c0-1.5-.2-3.2-2.2-3.2s-2.8 1.5-2.8 3.2V21H9V9Z" },
+  { label: "RSS feed", path: "M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6V3Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7V9Zm1.5 7a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" },
+];
+
+export function BlockFooterCentered() {
+  return (
+    <div className="w-full bg-base-200">
+      <Footer center className="mx-auto max-w-6xl gap-8 px-6 py-14">
+        <a href="#" className="flex items-center gap-2 text-lg font-bold">
+          <svg viewBox="0 0 24 24" fill="currentColor" className="size-7 text-primary" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+          Orbit
+        </a>
+        <Footer.Nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {LINKS.map((link) => (
+            <Link key={link} href="#" variant="hover">
+              {link}
+            </Link>
+          ))}
+        </Footer.Nav>
+        <Footer.Nav aria-label="Social" className="flex gap-2">
+          {SOCIAL.map((item) => (
+            <Link key={item.label} href="#" aria-label={item.label} variant="hover" className="grid size-9 place-items-center rounded-field text-base-content/70 transition-colors duration-150 ease-out hover:bg-base-300 hover:text-base-content">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="size-5" aria-hidden="true">
+                <path d={item.path} />
+              </svg>
+            </Link>
+          ))}
+        </Footer.Nav>
+        <p className="text-sm text-base-content/60">© 2026 Orbit Labs. All rights reserved.</p>
+      </Footer>
+    </div>
+  );
+}
+`,
+  "block-footer-columns": `import { Footer } from "@/components/ui/footer";
+import Link from "@/components/ui/link";
+
+const COLUMNS = [
+  { title: "Product", links: ["Features", "Pricing", "Changelog", "Roadmap"] },
+  { title: "Company", links: ["About", "Careers", "Blog", "Press"] },
+  { title: "Resources", links: ["Docs", "Guides", "Community", "Status"] },
+];
+
+export function BlockFooterColumns() {
+  return (
+    <div className="w-full bg-base-200">
+      <Footer className="mx-auto max-w-6xl gap-y-10 px-6 py-14 sm:footer-horizontal">
+        <Footer.Aside className="max-w-xs">
+          <a href="#" className="flex items-center gap-2 text-lg font-bold">
+            <svg viewBox="0 0 24 24" fill="currentColor" className="size-7 text-primary" aria-hidden="true">
+              <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+            </svg>
+            Lumen
+          </a>
+          <p className="mt-3 text-base-content/70">Project planning for teams who would rather be building.</p>
+        </Footer.Aside>
+        {COLUMNS.map((column) => (
+          <Footer.Nav key={column.title} aria-label={column.title}>
+            <Footer.Title>{column.title}</Footer.Title>
+            {column.links.map((link) => (
+              <Link key={link} href="#" variant="hover">
+                {link}
+              </Link>
+            ))}
+          </Footer.Nav>
+        ))}
+      </Footer>
+
+      <div className="border-t border-base-300">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-6 text-sm text-base-content/60 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Lumen GmbH. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex gap-5">
+            <Link href="#" variant="hover">Privacy</Link>
+            <Link href="#" variant="hover">Terms</Link>
+            <Link href="#" variant="hover">Cookies</Link>
+          </nav>
+        </div>
+      </div>
+    </div>
+  );
+}
+`,
+  "block-footer-contact": `import { Footer } from "@/components/ui/footer";
+import Link from "@/components/ui/link";
+import Button from "@/components/ui/button";
+
+const COLUMNS = [
+  { title: "Treatments", links: ["Check-ups", "Cleaning", "Whitening", "Braces"] },
+  { title: "Practice", links: ["Our dentists", "Prices", "Insurance", "Reviews"] },
+];
+
+const HOURS = [
+  { days: "Mon–Thu", time: "8:00–19:00" },
+  { days: "Fri", time: "8:00–16:00" },
+  { days: "Sat", time: "9:00–13:00" },
+];
+
+export function BlockFooterContact() {
+  return (
+    <div className="w-full bg-base-200">
+      <Footer className="mx-auto max-w-6xl gap-y-10 px-6 py-14 sm:footer-horizontal">
+        <Footer.Aside className="max-w-xs">
+          <a href="#" className="text-lg font-bold">
+            Brightside Dental
+          </a>
+          <address className="mt-3 text-base-content/70 not-italic">
+            Kastanienallee 12
+            <br />
+            10435 Berlin
+          </address>
+          <Link href="tel:+493012345678" variant="hover" className="mt-3 font-medium">
+            +49 30 1234 5678
+          </Link>
+        </Footer.Aside>
+        {COLUMNS.map((column) => (
+          <Footer.Nav key={column.title} aria-label={column.title}>
+            <Footer.Title>{column.title}</Footer.Title>
+            {column.links.map((link) => (
+              <Link key={link} href="#" variant="hover">
+                {link}
+              </Link>
+            ))}
+          </Footer.Nav>
+        ))}
+        <Footer.Nav aria-label="Opening hours">
+          <Footer.Title>Opening hours</Footer.Title>
+          <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1">
+            {HOURS.map((row) => (
+              <div key={row.days} className="contents">
+                <dt className="text-base-content/70">{row.days}</dt>
+                <dd className="tabular-nums">{row.time}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button color="primary" size="sm" className="mt-3">
+            Book online
+          </Button>
+        </Footer.Nav>
+      </Footer>
+      <p className="mx-auto max-w-6xl border-t border-base-300 px-6 py-6 text-sm text-base-content/60">
+        © 2026 Brightside Dental. Imprint · Privacy
+      </p>
+    </div>
+  );
+}
+`,
+  "block-footer-newsletter": `"use client";
+
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Footer } from "@/components/ui/footer";
+import Link from "@/components/ui/link";
+
+const COLUMNS = [
+  { title: "Shop", links: ["New in", "Bestsellers", "Gift cards", "Sale"] },
+  { title: "Help", links: ["Shipping", "Returns", "Size guide", "Contact"] },
+  { title: "About", links: ["Our story", "Materials", "Stores", "Journal"] },
+];
+
+export function BlockFooterNewsletter() {
+  return (
+    <div className="w-full bg-base-100 px-6 pt-14">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col gap-6 rounded-box bg-base-200 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold">Join the list</h2>
+            <p className="mt-1 text-base-content/70">New drops and 10% off your first order.</p>
+          </div>
+          <form className="flex w-full max-w-md flex-col gap-3 sm:flex-row" onSubmit={(event) => event.preventDefault()}>
+            <label htmlFor="footer-email" className="sr-only">
+              Email address
+            </label>
+            <Input id="footer-email" type="email" autoComplete="email" required placeholder="you@example.com" className="w-full" />
+            <Button type="submit" color="primary">
+              Subscribe
+            </Button>
+          </form>
+        </div>
+
+        <Footer className="gap-y-10 py-12 sm:footer-horizontal">
+          <Footer.Aside>
+            <a href="#" className="font-serif text-2xl font-semibold italic">
+              Fieldnote
+            </a>
+            <p className="mt-2 max-w-60 text-base-content/70">Clothes made slowly, in small batches, in Porto.</p>
+          </Footer.Aside>
+          {COLUMNS.map((column) => (
+            <Footer.Nav key={column.title} aria-label={column.title}>
+              <Footer.Title>{column.title}</Footer.Title>
+              {column.links.map((link) => (
+                <Link key={link} href="#" variant="hover">
+                  {link}
+                </Link>
+              ))}
+            </Footer.Nav>
+          ))}
+        </Footer>
+
+        <p className="border-t border-base-300 py-6 text-sm text-base-content/60">© 2026 Fieldnote. Made in Portugal.</p>
+      </div>
+    </div>
+  );
+}
+`,
+  "block-footer-wordmark": `import { Footer } from "@/components/ui/footer";
+import Link from "@/components/ui/link";
+
+const COLUMNS = [
+  { title: "Studio", links: ["Work", "Services", "About", "Careers"] },
+  { title: "Follow", links: ["Instagram", "Dribbble", "LinkedIn"] },
+];
+
+export function BlockFooterWordmark() {
+  return (
+    <div className="w-full overflow-hidden bg-neutral text-neutral-content">
+      <div className="mx-auto max-w-6xl px-6 pt-14">
+        <Footer className="gap-y-10 sm:footer-horizontal">
+          <Footer.Aside className="max-w-sm">
+            <p className="text-2xl font-semibold tracking-tight text-balance">Have a project in mind? Let&apos;s make it real.</p>
+            <Link href="mailto:hello@oakandash.example" variant="hover" className="mt-4 text-lg text-neutral-content/80">
+              hello@oakandash.example
+            </Link>
+          </Footer.Aside>
+          {COLUMNS.map((column) => (
+            <Footer.Nav key={column.title} aria-label={column.title}>
+              <Footer.Title className="opacity-60">{column.title}</Footer.Title>
+              {column.links.map((link) => (
+                <Link key={link} href="#" variant="hover">
+                  {link}
+                </Link>
+              ))}
+            </Footer.Nav>
+          ))}
+        </Footer>
+
+        <div className="mt-14 flex flex-wrap justify-between gap-2 text-sm text-neutral-content/60">
+          <p>© 2026 Oak&amp;Ash Studio</p>
+          <p>Copenhagen · Lisbon</p>
+        </div>
+        <p
+          aria-hidden="true"
+          className="mt-4 -mb-[0.2em] text-[clamp(4rem,19vw,14rem)] leading-none font-black tracking-tighter uppercase select-none"
+        >
+          Oak&amp;Ash
+        </p>
+      </div>
+    </div>
+  );
+}
+`,
+  "block-hero-collage": `import Button from "@/components/ui/button";
+
+const LEFT = [
+  { src: "/images/blocks/photo-cool.svg", className: "top-[8%] -left-[6%] -rotate-6" },
+  { src: "/images/blocks/photo-warm.svg", className: "top-[40%] left-[4%] rotate-3" },
+  { src: "/images/blocks/photo-green.svg", className: "bottom-[6%] -left-[2%] -rotate-3" },
+];
+
+const RIGHT = [
+  { src: "/images/blocks/photo-rose.svg", className: "top-[6%] -right-[4%] rotate-6" },
+  { src: "/images/blocks/photo-violet.svg", className: "top-[38%] right-[3%] -rotate-3" },
+  { src: "/images/blocks/photo-neutral.svg", className: "bottom-[8%] -right-[6%] rotate-2" },
+];
+
+const IMAGE =
+  "absolute aspect-[4/3] w-[22%] max-w-64 rounded-box object-cover shadow-lg outline-1 -outline-offset-1 outline-base-content/10";
+
+export function BlockHeroCollage() {
+  return (
+    <section className="relative isolate w-full overflow-hidden bg-base-200 px-6 py-16 sm:py-24 lg:py-40">
+      <div aria-hidden="true" className="hidden lg:block">
+        {[...LEFT, ...RIGHT].map((image) => (
+          <img key={image.src} src={image.src} alt="" className={\`\${IMAGE} \${image.className}\`} />
+        ))}
+      </div>
+
+      <div className="relative mx-auto flex max-w-lg flex-col items-center text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+          Every trip your friends loved, in one place
+        </h1>
+        <p className="mt-5 text-lg text-pretty text-base-content/70">
+          Save the places people you trust have been to. Plan your next trip
+          from real photos, not ads.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button color="primary">Start a trip board</Button>
+          <Button variant="ghost">Browse boards</Button>
+        </div>
+      </div>
+
+      <div className="mt-12 flex gap-3 overflow-x-auto pb-2 lg:hidden" aria-hidden="true">
+        {[...LEFT, ...RIGHT].map((image) => (
+          <img
+            key={image.src}
+            src={image.src}
+            alt=""
+            className="aspect-[4/3] w-[42%] shrink-0 rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10 sm:w-[30%]"
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+`,
+  "block-hero-newsletter": `"use client";
+
+import { Avatar } from "@/components/ui/avatar";
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import Link from "@/components/ui/link";
+
+const MEMBERS = [
+  "https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp",
+  "https://img.daisyui.com/images/stock/photo-1567653418876-5bb0e566e1c2.webp",
+  "https://img.daisyui.com/images/stock/photo-1635805737707-575885ab0820.webp",
+];
+
+export function BlockHeroNewsletter() {
+  return (
+    <section className="w-full bg-base-100">
+      <div className="px-6 pt-16 pb-12 sm:pt-24 sm:pb-16">
+        <div className="mx-auto flex max-w-xl flex-col items-center text-center">
+          <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            The weekly letter for people who build interfaces
+          </h1>
+          <p className="mt-5 text-lg text-pretty text-base-content/70">
+            One short email every Friday with patterns, teardowns and the
+            components we shipped that week. Read in five minutes.
+          </p>
+
+          <form
+            className="mt-8 grid w-full max-w-md grid-cols-1 gap-3 sm:grid-cols-[1fr_max-content]"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <label htmlFor="newsletter-email" className="sr-only">
+              Email address
+            </label>
+            <Input
+              id="newsletter-email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@company.com"
+              className="w-full"
+            />
+            <Button type="submit" color="primary">
+              Subscribe
+            </Button>
+          </form>
+          <p className="mt-3 text-sm text-base-content/60">
+            By subscribing you agree to our{" "}
+            <Link href="#">
+              terms
+            </Link>
+            . Unsubscribe anytime.
+          </p>
+
+          <div className="mt-8 flex items-center gap-3">
+            <Avatar.Group className="-space-x-3!">
+              {MEMBERS.map((src) => (
+                <Avatar key={src} src={src} alt="" size="xs" />
+              ))}
+            </Avatar.Group>
+            <p className="text-sm text-base-content/70">
+              Read by <span className="font-semibold text-base-content tabular-nums">8,400+</span>{" "}
+              designers and engineers
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <img
+          src="/images/blocks/ui-dashboard.svg"
+          alt="A desk with a laptop showing a design file"
+          className="aspect-video w-full rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+        />
+      </div>
+    </section>
+  );
+}
+`,
+  "block-hero-overlap": `import Button from "@/components/ui/button";
+
+const POINTS = [
+  "Fresh produce from farms within 80 km",
+  "Delivered the morning after harvest",
+  "Pause or skip any week",
+];
+
+export function BlockHeroOverlap() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 md:grid-cols-2 md:gap-16">
+        <div>
+          <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            Seasonal boxes straight from local farms
+          </h1>
+          <p className="mt-5 text-lg text-pretty text-base-content/70">
+            Pick a box size once. Every week we fill it with what is ripe right
+            now, and bring it to your door.
+          </p>
+
+          <ul className="mt-6 flex flex-col gap-2">
+            {POINTS.map((point) => (
+              <li key={point} className="flex items-start gap-2">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="mt-0.5 size-5 shrink-0 text-success"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 5 5L20 7" />
+                </svg>
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button color="primary">Choose a box</Button>
+            <Button variant="outline">How it works</Button>
+          </div>
+        </div>
+
+        <div className="relative pb-10">
+          <img
+            src="/images/blocks/photo-green.svg"
+            alt="Crates of vegetables at a farm market"
+            className="aspect-[2/3] w-[70%] rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+          />
+          <img
+            src="/images/blocks/photo-warm.svg"
+            alt="A fresh salad bowl"
+            className="absolute top-[12%] right-0 aspect-square w-1/2 rounded-box object-cover shadow-xl ring-4 ring-base-200"
+          />
+          <div className="absolute bottom-0 left-[45%] rounded-box bg-base-100 px-4 py-3 shadow-lg">
+            <p className="text-2xl font-bold tabular-nums">4.9/5</p>
+            <p className="text-sm text-base-content/70">from 3,200 reviews</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-hero-overlay": `import Button from "@/components/ui/button";
+
+export function BlockHeroOverlay() {
+  return (
+    <section className="w-full bg-base-100 p-3 sm:p-6">
+      <div className="relative isolate flex min-h-[36rem] flex-col justify-end overflow-hidden rounded-box sm:justify-center">
+        <img
+          src="/images/blocks/photo-dark.svg"
+          alt=""
+          className="absolute inset-0 -z-10 size-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-neutral/90 via-neutral/60 to-neutral/30 sm:bg-gradient-to-r" />
+
+        <div className="max-w-lg px-6 py-12 text-neutral-content sm:px-12">
+          <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+            Film your next campaign in one afternoon
+          </h1>
+          <p className="mt-5 text-lg text-pretty text-neutral-content/80">
+            A full crew, studio and edit suite you can book by the hour. Bring
+            the idea; leave with the cut.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button color="primary">Book the studio</Button>
+            <Button
+              variant="outline"
+              className="border-neutral-content/40 text-neutral-content hover:border-neutral-content hover:bg-neutral-content/10"
+            >
+              View rates
+            </Button>
+          </div>
+        </div>
+
+        <a
+          href="#"
+          className="group absolute right-6 bottom-6 hidden w-56 rounded-[calc(var(--radius-box)+0.375rem)] bg-neutral-content/15 p-1.5 backdrop-blur-md md:block lg:w-64"
+        >
+          <span className="relative block overflow-hidden rounded-box">
+            <img
+              src="/images/blocks/ui-dashboard.svg"
+              alt=""
+              className="aspect-video w-full object-cover"
+            />
+            <span className="absolute inset-0 grid place-items-center bg-neutral/30">
+              <span className="grid size-12 place-items-center rounded-full bg-neutral-content text-neutral transition-[scale] duration-150 ease-out group-hover:scale-105 group-active:scale-[0.96]">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="ml-0.5 size-5"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+                </svg>
+              </span>
+            </span>
+          </span>
+          <span className="block px-2 pt-2 pb-1 text-sm font-medium text-neutral-content">
+            Watch the 2-minute studio tour
+          </span>
+        </a>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-hero-showcase": `import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
+
+export function BlockHeroShowcase() {
+  return (
+    <section className="w-full bg-base-100">
+      <div className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
+          <div>
+            <Badge variant="outline" size="sm">
+              Studio 2026
+            </Badge>
+            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              Spaces designed around the way your team works
+            </h1>
+          </div>
+          <div>
+            <p className="text-lg text-pretty text-base-content/70">
+              We plan, furnish and run offices for teams of 10 to 500. Tell us
+              how you work and we hand you the keys in eight weeks.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button color="primary">Book a visit</Button>
+              <Button variant="ghost">See our projects</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <img
+        src="/images/blocks/photo-wide.svg"
+        alt="A bright open office with plants and long shared tables"
+        className="aspect-video w-full object-cover lg:aspect-[21/9]"
+      />
+    </section>
+  );
+}
+`,
   "block-hero": `"use client";
 
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Join from "@/components/ui/join";
 
 const STATS = [
   { value: "12k+", label: "Teams shipping" },
@@ -5499,23 +7226,25 @@ export function BlockHero() {
         </p>
 
         <form
-          className="join mt-8 w-full max-w-md"
+          className="mt-8 w-full max-w-md"
           onSubmit={(event) => event.preventDefault()}
         >
           <label htmlFor="hero-email" className="sr-only">
             Email address
           </label>
-          <Input
-            id="hero-email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@company.com"
-            className="join-item w-full"
-          />
-          <Button type="submit" color="primary" className="join-item">
-            Get early access
-          </Button>
+          <Join className="w-full">
+            <Input
+              id="hero-email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@company.com"
+              className="join-item w-full"
+            />
+            <Button type="submit" color="primary" className="join-item">
+              Get early access
+            </Button>
+          </Join>
         </form>
         <p className="mt-3 text-sm text-base-content/60">
           Free for 14 days. No credit card required.
@@ -5531,6 +7260,860 @@ export function BlockHero() {
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-logos-grid": `const LOGOS = [
+  { name: "Northwind", icon: "M12 2 3 7v10l9 5 9-5V7l-9-5Z" },
+  { name: "Kestrel", icon: "M3 12h18M12 3l9 9-9 9" },
+  { name: "Halcyon", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 1 0 10" },
+  { name: "Vertex", icon: "M12 3 21 20H3L12 3Z" },
+  { name: "Meridian", icon: "M3 12h18M12 3v18" },
+  { name: "Quanta", icon: "M5 5h14v14H5z" },
+  { name: "Lattice", icon: "M4 4h16v16H4zM4 12h16M12 4v16" },
+  { name: "Ember", icon: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-4 2-6 5-10Z" },
+];
+
+export function BlockLogosGrid() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="mx-auto max-w-xl text-center text-2xl font-bold tracking-tight text-balance sm:text-3xl">
+          The tools behind teams you already know
+        </h2>
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {LOGOS.map((logo) => (
+            <li
+              key={logo.name}
+              className="flex h-24 items-center justify-center gap-2 rounded-box bg-base-200 text-base-content/70"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-6" aria-hidden="true">
+                <path d={logo.icon} />
+              </svg>
+              <span className="text-lg font-semibold tracking-tight">{logo.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-logos-marquee": `const LOGOS = [
+  { name: "Northwind", icon: "M12 2 3 7v10l9 5 9-5V7l-9-5Z" },
+  { name: "Kestrel", icon: "M3 12h18M12 3l9 9-9 9" },
+  { name: "Halcyon", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 1 0 10" },
+  { name: "Vertex", icon: "M12 3 21 20H3L12 3Z" },
+  { name: "Meridian", icon: "M3 12h18M12 3v18" },
+  { name: "Quanta", icon: "M5 5h14v14H5z" },
+  { name: "Lattice", icon: "M4 4h16v16H4zM4 12h16M12 4v16" },
+  { name: "Ember", icon: "M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-4 2-6 5-10Z" },
+];
+
+function LogoList({ hidden }: { hidden?: boolean }) {
+  return (
+    <ul
+      aria-hidden={hidden || undefined}
+      className="flex shrink-0 animate-[logos-marquee_40s_linear_infinite] items-center gap-14 pe-14 motion-reduce:animate-none"
+    >
+      {LOGOS.map((logo) => (
+        <li key={logo.name} className="flex items-center gap-2 text-base-content/60">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-6" aria-hidden="true">
+            <path d={logo.icon} />
+          </svg>
+          <span className="text-lg font-semibold tracking-tight whitespace-nowrap">{logo.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function BlockLogosMarquee() {
+  return (
+    <section className="w-full bg-base-200 py-12 sm:py-16">
+      <style>{\`@keyframes logos-marquee { to { transform: translateX(-100%); } }\`}</style>
+      <div className="mx-auto max-w-6xl px-6 sm:flex sm:items-center sm:gap-10">
+        <p className="shrink-0 text-sm font-medium text-base-content/70 sm:max-w-40">
+          Powering 2,000+ product teams
+        </p>
+        <div className="mt-6 flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] sm:mt-0 [&:hover_ul]:[animation-play-state:paused]">
+          <LogoList />
+          <LogoList hidden />
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-logos-results": `import Link from "@/components/ui/link";
+
+const RESULTS = [
+  { name: "Northwind", icon: "M12 2 3 7v10l9 5 9-5V7l-9-5Z", value: "+32%", label: "trial to paid" },
+  { name: "Kestrel", icon: "M3 12h18M12 3l9 9-9 9", value: "−41%", label: "support tickets" },
+  { name: "Halcyon", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 1 0 10", value: "2.4×", label: "faster onboarding" },
+  { name: "Vertex", icon: "M12 3 21 20H3L12 3Z", value: "$1.2M", label: "saved per year" },
+];
+
+export function BlockLogosResults() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="max-w-lg text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Results our customers report
+          </h2>
+          <Link href="#" variant="hover" className="text-sm font-medium">
+            All case studies
+          </Link>
+        </div>
+
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {RESULTS.map((item) => (
+            <li key={item.name}>
+              <a
+                href="#"
+                className="flex h-full flex-col rounded-box bg-base-100 p-6 shadow-sm transition-shadow duration-150 ease-out hover:shadow-md"
+              >
+                <span className="flex items-center gap-2 text-base-content/70">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-5" aria-hidden="true">
+                    <path d={item.icon} />
+                  </svg>
+                  <span className="font-semibold tracking-tight">{item.name}</span>
+                </span>
+                <span className="mt-10 text-4xl font-bold tabular-nums">{item.value}</span>
+                <span className="mt-1 text-sm text-base-content/70">{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-logos-row": `const LOGOS = [
+  { name: "Northwind", icon: "M12 2 3 7v10l9 5 9-5V7l-9-5Z" },
+  { name: "Kestrel", icon: "M3 12h18M12 3l9 9-9 9" },
+  { name: "Halcyon", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 1 0 10" },
+  { name: "Vertex", icon: "M12 3 21 20H3L12 3Z" },
+  { name: "Meridian", icon: "M3 12h18M12 3v18" },
+  { name: "Quanta", icon: "M5 5h14v14H5z" },
+];
+
+export function BlockLogosRow() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-12 sm:py-16">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-center text-sm font-medium text-base-content/60">
+          Trusted by more than 2,000 teams, from startups to public companies
+        </p>
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6 sm:gap-x-14">
+          {LOGOS.map((logo) => (
+            <li key={logo.name} className="flex items-center gap-2 text-base-content/60">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-6" aria-hidden="true">
+                <path d={logo.icon} />
+              </svg>
+              <span className="text-lg font-semibold tracking-tight">{logo.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-logos-split": `import Button from "@/components/ui/button";
+
+const LOGOS = [
+  { name: "Northwind", icon: "M12 2 3 7v10l9 5 9-5V7l-9-5Z" },
+  { name: "Kestrel", icon: "M3 12h18M12 3l9 9-9 9" },
+  { name: "Halcyon", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 1 0 10" },
+  { name: "Vertex", icon: "M12 3 21 20H3L12 3Z" },
+  { name: "Meridian", icon: "M3 12h18M12 3v18" },
+  { name: "Quanta", icon: "M5 5h14v14H5z" },
+];
+
+export function BlockLogosSplit() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Teams switch to us and stay
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            97% of customers renew after their first year. Read how they moved
+            over in a weekend.
+          </p>
+          <Button variant="outline" className="mt-6">
+            Read customer stories
+          </Button>
+        </div>
+
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-box bg-base-300 outline-1 outline-base-300 sm:grid-cols-3">
+          {LOGOS.map((logo) => (
+            <li
+              key={logo.name}
+              className="flex h-28 items-center justify-center gap-2 bg-base-100 text-base-content/70"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-6" aria-hidden="true">
+                <path d={logo.icon} />
+              </svg>
+              <span className="text-lg font-semibold tracking-tight">{logo.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-navbar-centered": `import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Menu } from "@/components/ui/menu";
+import { Navbar } from "@/components/ui/navbar";
+
+const LINKS = [
+  { label: "Features", href: "#" },
+  { label: "Integrations", href: "#" },
+  { label: "Pricing", href: "#" },
+  { label: "Changelog", href: "#", badge: "New" },
+];
+
+export function BlockNavbarCentered() {
+  return (
+    <div className="min-h-80 w-full bg-base-200">
+      <header className="border-b border-base-300 bg-base-100">
+        <Navbar className="mx-auto max-w-6xl px-4">
+          <Navbar.Start>
+            <Dropdown className="lg:hidden">
+              <Button variant="ghost" shape="square" aria-label="Open menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="size-5" aria-hidden="true">
+                  <path d="M4 7h16M4 12h10M4 17h16" />
+                </svg>
+              </Button>
+              <Dropdown.Content className="mt-3 w-56">
+                {LINKS.map((link) => (
+                  <Dropdown.Item key={link.label} href={link.href}>
+                    {link.label}
+                  </Dropdown.Item>
+                ))}
+              </Dropdown.Content>
+            </Dropdown>
+            <a href="#" className="flex items-center gap-2 px-2 text-lg font-bold">
+              <span className="grid size-7 place-items-center rounded-field bg-primary text-sm text-primary-content">
+                L
+              </span>
+              Lumen
+            </a>
+          </Navbar.Start>
+
+          <Navbar.Center className="hidden lg:flex">
+            <nav aria-label="Main">
+              <Menu direction="horizontal" className="gap-1">
+                {LINKS.map((link) => (
+                  <Menu.Item key={link.label}>
+                    <a href={link.href}>
+                      {link.label}
+                      {link.badge && (
+                        <Badge color="primary" variant="soft" size="xs">
+                          {link.badge}
+                        </Badge>
+                      )}
+                    </a>
+                  </Menu.Item>
+                ))}
+              </Menu>
+            </nav>
+          </Navbar.Center>
+
+          <Navbar.End className="gap-2">
+            <Button variant="ghost" size="sm">
+              Log in
+            </Button>
+            <Button color="primary" size="sm">
+              Sign up
+            </Button>
+          </Navbar.End>
+        </Navbar>
+      </header>
+    </div>
+  );
+}
+`,
+  "block-navbar-hamburger": `import Button from "@/components/ui/button";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Navbar } from "@/components/ui/navbar";
+
+const LINKS = [
+  { label: "Work", description: "Selected projects" },
+  { label: "Services", description: "What we do" },
+  { label: "Studio", description: "The people" },
+  { label: "Contact", description: "Start a project" },
+];
+
+export function BlockNavbarHamburger() {
+  return (
+    <div className="min-h-96 w-full bg-base-200">
+      <header className="bg-base-100">
+        <Navbar className="mx-auto max-w-6xl px-4">
+          <Navbar.Start>
+            <a href="#" className="px-2 text-lg font-black tracking-tight uppercase">
+              Oak&amp;Ash
+            </a>
+          </Navbar.Start>
+
+          <Navbar.End className="gap-2">
+            <Button variant="outline" size="sm" className="hidden sm:inline-flex">
+              Let&apos;s talk
+            </Button>
+            <Dropdown align="end">
+              <Button variant="ghost" className="gap-2">
+                Menu
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="size-5" aria-hidden="true">
+                  <path d="M4 9h16M4 15h16" />
+                </svg>
+              </Button>
+              <Dropdown.Content className="mt-3 w-72 p-3">
+                {LINKS.map((link) => (
+                  <Dropdown.Item key={link.label} href="#" className="[&>a]:flex [&>a]:flex-col [&>a]:items-start [&>a]:gap-0 [&>a]:py-2">
+                    <span className="text-lg font-semibold">{link.label}</span>
+                    <span className="text-sm text-base-content/60">{link.description}</span>
+                  </Dropdown.Item>
+                ))}
+              </Dropdown.Content>
+            </Dropdown>
+          </Navbar.End>
+        </Navbar>
+      </header>
+    </div>
+  );
+}
+`,
+  "block-navbar-mega": `import Button from "@/components/ui/button";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Menu } from "@/components/ui/menu";
+import { Navbar } from "@/components/ui/navbar";
+
+const PRODUCTS = [
+  { title: "Analytics", description: "See what your users do", icon: "M4 19V9m6 10V5m6 14v-7m4 7H2" },
+  { title: "Automations", description: "Run work while you sleep", icon: "M13 3 5 14h6l-1 7 8-11h-6l1-7Z" },
+  { title: "Security", description: "SSO, audit logs and roles", icon: "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" },
+  { title: "Integrations", description: "Connect 120+ tools", icon: "M9 4v4m6-4v4M7 8h10v4a5 5 0 0 1-10 0V8Zm5 9v3" },
+];
+
+export function BlockNavbarMega() {
+  return (
+    <div className="min-h-[28rem] w-full bg-base-200">
+      <header className="bg-base-100 shadow-sm">
+        <Navbar className="mx-auto max-w-6xl px-4">
+          <Navbar.Start className="gap-4">
+            <a href="#" className="flex items-center gap-2 px-2 text-lg font-bold">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="size-7 text-primary" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+              </svg>
+              Orbit
+            </a>
+
+            <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+              <Dropdown>
+                <Button variant="ghost" size="sm" className="gap-1 font-normal">
+                  Product
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="size-4" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </Button>
+                <Dropdown.Content className="z-10 mt-3 grid w-[34rem] grid-cols-2 gap-1 p-2 shadow-lg">
+                  {PRODUCTS.map((item) => (
+                    <Dropdown.Item key={item.title} href="#" className="[&>a]:items-start [&>a]:gap-3 [&>a]:py-2.5">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-field bg-base-200">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+                          <path d={item.icon} />
+                        </svg>
+                      </span>
+                      <span>
+                        <span className="block font-medium">{item.title}</span>
+                        <span className="block text-sm text-base-content/60">{item.description}</span>
+                      </span>
+                    </Dropdown.Item>
+                  ))}
+                  <Dropdown.Item href="#" className="col-span-2 mt-1 [&>a]:justify-between [&>a]:bg-base-200 [&>a]:py-3">
+                    <span>
+                      <span className="block font-medium">What&apos;s new in Orbit 3</span>
+                      <span className="block text-sm text-base-content/60">Read the release notes</span>
+                    </span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-4 rtl:rotate-180" aria-hidden="true">
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                  </Dropdown.Item>
+                </Dropdown.Content>
+              </Dropdown>
+              <Menu direction="horizontal" size="sm" className="gap-1 p-0">
+                <Menu.Item>
+                  <a href="#">Customers</a>
+                </Menu.Item>
+                <Menu.Item>
+                  <a href="#">Pricing</a>
+                </Menu.Item>
+              </Menu>
+            </nav>
+          </Navbar.Start>
+
+          <Navbar.End className="gap-2">
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+              Log in
+            </Button>
+            <Button color="primary" size="sm">
+              Start free
+            </Button>
+          </Navbar.End>
+        </Navbar>
+      </header>
+    </div>
+  );
+}
+`,
+  "block-navbar-simple": `import Button from "@/components/ui/button";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Menu } from "@/components/ui/menu";
+import { Navbar } from "@/components/ui/navbar";
+
+const LINKS = ["Product", "Pricing", "Customers", "Docs"];
+
+export function BlockNavbarSimple() {
+  return (
+    <div className="min-h-80 w-full bg-base-200">
+      <header className="bg-base-100 shadow-sm">
+        <Navbar className="mx-auto max-w-6xl px-4">
+          <Navbar.Start>
+            <a href="#" className="flex items-center gap-2 px-2 text-lg font-bold">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="size-7 text-primary" aria-hidden="true">
+                <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+              </svg>
+              Lumen
+            </a>
+          </Navbar.Start>
+
+          <Navbar.End className="gap-2">
+            <nav aria-label="Main" className="hidden md:block">
+              <Menu direction="horizontal" className="gap-1">
+                {LINKS.map((link) => (
+                  <Menu.Item key={link}>
+                    <a href="#">{link}</a>
+                  </Menu.Item>
+                ))}
+              </Menu>
+            </nav>
+            <Button color="primary" size="sm" className="hidden sm:inline-flex">
+              Get started
+            </Button>
+
+            <Dropdown align="end" className="md:hidden">
+              <Button variant="ghost" shape="square" aria-label="Open menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="size-5" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </Button>
+              <Dropdown.Content className="mt-3 w-56">
+                {LINKS.map((link) => (
+                  <Dropdown.Item key={link} href="#">
+                    {link}
+                  </Dropdown.Item>
+                ))}
+                <Dropdown.Item anchor={false}>
+                  <Button color="primary" size="sm" className="mt-2 sm:hidden">
+                    Get started
+                  </Button>
+                </Dropdown.Item>
+              </Dropdown.Content>
+            </Dropdown>
+          </Navbar.End>
+        </Navbar>
+      </header>
+    </div>
+  );
+}
+`,
+  "block-navbar-split": `import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Indicator } from "@/components/ui/indicator";
+import { Menu } from "@/components/ui/menu";
+import { Navbar } from "@/components/ui/navbar";
+
+const LINKS = ["Shop", "Collections", "Journal", "About"];
+
+export function BlockNavbarSplit() {
+  return (
+    <div className="min-h-80 w-full bg-base-200">
+      <header className="bg-base-100">
+        <Navbar className="mx-auto max-w-6xl px-4">
+          <Navbar.Start>
+            <Dropdown className="md:hidden">
+              <Button variant="ghost" shape="square" aria-label="Open menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="size-5" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              </Button>
+              <Dropdown.Content className="mt-3">
+                {LINKS.map((link) => (
+                  <Dropdown.Item key={link} href="#">
+                    {link}
+                  </Dropdown.Item>
+                ))}
+              </Dropdown.Content>
+            </Dropdown>
+            <nav aria-label="Main" className="hidden md:block">
+              <Menu direction="horizontal" className="gap-1 px-0">
+                {LINKS.map((link) => (
+                  <Menu.Item key={link}>
+                    <a href="#">{link}</a>
+                  </Menu.Item>
+                ))}
+              </Menu>
+            </nav>
+          </Navbar.Start>
+
+          <Navbar.Center>
+            <a href="#" className="font-serif text-2xl font-semibold tracking-tight italic">
+              Fieldnote
+            </a>
+          </Navbar.Center>
+
+          <Navbar.End className="gap-1">
+            <Button variant="ghost" shape="square" aria-label="Search" className="hidden sm:inline-flex">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" className="size-5" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </Button>
+            <Indicator>
+              <Indicator.Item>
+                <Badge color="primary" size="xs" className="tabular-nums">
+                  2
+                </Badge>
+              </Indicator.Item>
+              <Button variant="ghost" shape="square" aria-label="Cart, 2 items">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
+                  <path d="M6 7h12l-1 13H7L6 7Z" />
+                  <path d="M9 7a3 3 0 0 1 6 0" />
+                </svg>
+              </Button>
+            </Indicator>
+          </Navbar.End>
+        </Navbar>
+      </header>
+    </div>
+  );
+}
+`,
+  "block-pricing-comparison": `import Button from "@/components/ui/button";
+import Table from "@/components/ui/table";
+
+const PLANS = [
+  { name: "Starter", price: "$0" },
+  { name: "Pro", price: "$24" },
+  { name: "Scale", price: "$96" },
+];
+
+const ROWS: { feature: string; values: (string | boolean)[] }[] = [
+  { feature: "Projects", values: ["3", "Unlimited", "Unlimited"] },
+  { feature: "Team members", values: ["2", "15", "Unlimited"] },
+  { feature: "Storage", values: ["1 GB", "100 GB", "1 TB"] },
+  { feature: "Custom domains", values: [false, true, true] },
+  { feature: "Audit log", values: [false, false, true] },
+  { feature: "SAML single sign-on", values: [false, false, true] },
+  { feature: "Support", values: ["Community", "Email", "Dedicated"] },
+];
+
+function Cell({ value }: { value: string | boolean }) {
+  if (value === true) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mx-auto size-5 text-success" role="img" aria-label="Included">
+        <path d="m5 12 5 5L20 7" />
+      </svg>
+    );
+  }
+  if (value === false) {
+    return (
+      <span className="text-base-content/30" aria-label="Not included">
+        —
+      </span>
+    );
+  }
+  return <span>{value}</span>;
+}
+
+export function BlockPricingComparison() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-5xl">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          Compare plans
+        </h2>
+
+        <Table bordered wrapperClassName="mt-12" className="text-center">
+          <thead>
+            <tr>
+              <th className="text-start">
+                <span className="sr-only">Feature</span>
+              </th>
+              {PLANS.map((plan) => (
+                <th key={plan.name} scope="col" className="align-bottom">
+                  <span className="block text-base font-semibold text-base-content">{plan.name}</span>
+                  <span className="mt-1 block text-2xl font-bold text-base-content tabular-nums">
+                    {plan.price}
+                    <span className="text-sm font-normal text-base-content/60"> /mo</span>
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((row) => (
+              <tr key={row.feature}>
+                <th scope="row" className="text-start font-medium">
+                  {row.feature}
+                </th>
+                {row.values.map((value, index) => (
+                  <td key={PLANS[index].name}>
+                    <Cell value={value} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <td />
+              {PLANS.map((plan) => (
+                <td key={plan.name}>
+                  <Button size="sm" color={plan.name === "Pro" ? "primary" : undefined} variant={plan.name === "Pro" ? undefined : "outline"}>
+                    Choose {plan.name}
+                  </Button>
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </Table>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-pricing-single": `import Button from "@/components/ui/button";
+
+const INCLUDED = [
+  "Every feature, no tiers",
+  "Unlimited projects and guests",
+  "10 GB storage per person",
+  "Daily backups for 90 days",
+  "SSO and two-factor sign-in",
+  "Support from real people",
+];
+
+export function BlockPricingSingle() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-5xl">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            One plan. Everything included.
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            No feature gates and no sales call. Pay per person and add or remove
+            seats any time.
+          </p>
+        </div>
+
+        <div className="mt-12 grid overflow-hidden rounded-box border border-base-300 md:grid-cols-[3fr_2fr]">
+          <div className="p-6 sm:p-10">
+            <h3 className="text-xl font-semibold">What you get</h3>
+            <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {INCLUDED.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true">
+                    <path d="m5 12 5 5L20 7" />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col justify-center bg-base-200 p-6 text-center sm:p-10">
+            <p className="text-sm font-medium text-base-content/70">Per person, per month</p>
+            <p className="mt-4 text-6xl font-bold tracking-tight tabular-nums">$12</p>
+            <p className="mt-2 text-sm text-base-content/60">Billed yearly, or $15 monthly</p>
+            <Button color="primary" block className="mt-8">
+              Start 30-day trial
+            </Button>
+            <p className="mt-3 text-xs text-base-content/60">No card needed for the trial.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-pricing-toggle": `"use client";
+
+import { useState } from "react";
+import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
+import Toggle from "@/components/ui/toggle";
+
+const PLANS = [
+  { name: "Solo", monthly: 9, yearly: 7, description: "For freelancers getting organised.", features: ["1 user", "10 projects", "Email support"] },
+  { name: "Team", monthly: 29, yearly: 23, description: "For small teams that share work.", features: ["Up to 10 users", "Unlimited projects", "Shared calendars", "Priority support"], featured: true },
+  { name: "Company", monthly: 79, yearly: 63, description: "For larger teams with admins.", features: ["Unlimited users", "SSO and audit log", "Custom roles", "Dedicated manager"] },
+];
+
+export function BlockPricingToggle() {
+  const [yearly, setYearly] = useState(true);
+
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Simple pricing that grows with you
+          </h2>
+          <div className="mt-6 inline-flex items-center gap-3 text-sm">
+            <label htmlFor="pricing-period" className={yearly ? "text-base-content/60" : "font-semibold"}>
+              Monthly
+            </label>
+            <Toggle
+              id="pricing-period"
+              color="primary"
+              checked={yearly}
+              onChange={(event) => setYearly(event.target.checked)}
+              aria-label="Bill yearly"
+            />
+            <span className={yearly ? "font-semibold" : "text-base-content/60"}>Yearly</span>
+            <Badge color="success" variant="soft" size="sm">
+              Save 20%
+            </Badge>
+          </div>
+        </div>
+
+        <ul className="mt-12 grid gap-4 lg:grid-cols-3 lg:items-center">
+          {PLANS.map((plan) => (
+            <li
+              key={plan.name}
+              className={\`flex flex-col rounded-box p-6 sm:p-8 \${plan.featured ? "bg-neutral text-neutral-content shadow-xl lg:py-12" : "bg-base-100 shadow-sm"}\`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-lg font-semibold">{plan.name}</h3>
+                {plan.featured && (
+                  <Badge color="primary" size="sm">
+                    Most popular
+                  </Badge>
+                )}
+              </div>
+              <p className="mt-2 text-sm opacity-70">{plan.description}</p>
+              <p className="mt-6 flex items-baseline gap-1">
+                <span className="text-5xl font-bold tracking-tight tabular-nums">
+                  \${yearly ? plan.yearly : plan.monthly}
+                </span>
+                <span className="text-sm opacity-70">/ user / month</span>
+              </p>
+              <p className="mt-1 text-sm opacity-60">{yearly ? "Billed yearly" : "Billed monthly"}</p>
+
+              <ul className="mt-8 flex flex-col gap-3 text-sm">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 text-success" aria-hidden="true">
+                      <path d="m5 12 5 5L20 7" />
+                    </svg>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+
+              <Button color={plan.featured ? "primary" : undefined} variant={plan.featured ? undefined : "outline"} block className="mt-8">
+                Start with {plan.name}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-pricing-two": `import Button from "@/components/ui/button";
+
+const PLANS = [
+  {
+    name: "Personal",
+    price: "$0",
+    period: "free forever",
+    description: "Everything you need to track your own habits.",
+    features: ["Unlimited habits", "Streaks and reminders", "Sync on 2 devices"],
+  },
+  {
+    name: "Plus",
+    price: "$4",
+    period: "per month",
+    description: "For people who want the full picture.",
+    features: ["Everything in Personal", "Yearly insights", "Unlimited devices", "Export to CSV"],
+    featured: true,
+  },
+];
+
+export function BlockPricingTwo() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-4xl">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Start free, upgrade when it sticks
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Most people stay on the free plan. That is fine with us.
+          </p>
+        </div>
+
+        <ul className="mt-12 grid gap-4 md:grid-cols-2">
+          {PLANS.map((plan) => (
+            <li
+              key={plan.name}
+              className={\`flex flex-col rounded-box bg-base-100 p-6 shadow-sm sm:p-8 \${plan.featured ? "ring-2 ring-primary" : ""}\`}
+            >
+              <h3 className="text-lg font-semibold">{plan.name}</h3>
+              <p className="mt-1 text-sm text-base-content/70">{plan.description}</p>
+              <p className="mt-6 flex items-baseline gap-2">
+                <span className="text-5xl font-bold tracking-tight tabular-nums">{plan.price}</span>
+                <span className="text-sm text-base-content/60">{plan.period}</span>
+              </p>
+              <ul className="mt-8 flex grow flex-col gap-3 text-sm">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 text-primary" aria-hidden="true">
+                      <path d="m5 12 5 5L20 7" />
+                    </svg>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <Button color={plan.featured ? "primary" : undefined} variant={plan.featured ? undefined : "outline"} block className="mt-8">
+                {plan.featured ? "Get Plus" : "Download free"}
+              </Button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-box bg-base-100 p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h3 className="font-semibold">Coaching a team or a class?</h3>
+            <p className="mt-1 text-sm text-base-content/70">Group plans start at 10 people with a shared dashboard.</p>
+          </div>
+          <Button variant="ghost" className="shrink-0">
+            See group plans
+          </Button>
+        </div>
       </div>
     </section>
   );
@@ -5662,6 +8245,687 @@ export function BlockPricing() {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+`,
+  "block-stats-cards": `const STATS = [
+  {
+    value: "87%",
+    label: "of teams cut meeting time in the first month",
+    className: "bg-base-100",
+  },
+  {
+    value: "6.5h",
+    label: "given back to each person every week",
+    className: "bg-primary text-primary-content",
+  },
+  {
+    value: "1,900",
+    label: "companies run their week with us",
+    className: "bg-neutral text-neutral-content",
+  },
+];
+
+export function BlockStatsCards() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="max-w-xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          Fewer meetings, more finished work
+        </h2>
+
+        <dl className="mt-12 grid gap-4 md:grid-cols-3">
+          {STATS.map((stat) => (
+            <div
+              key={stat.value}
+              className={\`flex min-h-56 flex-col justify-between rounded-box p-6 shadow-sm sm:p-8 \${stat.className}\`}
+            >
+              <dt className="max-w-56 text-lg text-pretty opacity-80">{stat.label}</dt>
+              <dd className="order-first text-6xl font-bold tracking-tight tabular-nums">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-stats-image": `const STATS = [
+  { value: "120 ha", label: "of farmland restored" },
+  { value: "48", label: "families farming with us" },
+  { value: "0", label: "synthetic pesticides used" },
+];
+
+export function BlockStatsImage() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-2 md:gap-16">
+        <div className="relative">
+          <img
+            src="/images/blocks/photo-green.svg"
+            alt="Fresh vegetables at a market stall"
+            className="aspect-[4/5] w-full rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+          />
+          <div className="absolute start-4 bottom-4 rounded-box bg-base-100/90 px-5 py-4 shadow-lg backdrop-blur">
+            <p className="text-3xl font-bold tabular-nums">2,400 t</p>
+            <p className="text-sm text-base-content/70">harvested last season</p>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Ten years of farming that gives back to the soil
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Every box you order funds another hectare of regenerative farming
+            in the valley.
+          </p>
+          <dl className="mt-10 flex flex-col divide-y divide-base-300">
+            {STATS.map((stat) => (
+              <div key={stat.label} className="flex items-baseline justify-between gap-4 py-4">
+                <dt className="text-base-content/70">{stat.label}</dt>
+                <dd className="text-2xl font-bold tabular-nums">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-stats-progress": `import Progress from "@/components/ui/progress";
+
+const GOALS = [
+  { label: "Trees planted", value: 82, current: "82,000", target: "100,000" },
+  { label: "Volunteers signed up", value: 64, current: "1,280", target: "2,000" },
+  { label: "Funds raised", value: 91, current: "€455k", target: "€500k" },
+];
+
+export function BlockStatsProgress() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Our 2026 goals, in public
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            We publish progress every Monday so you can see exactly where your
+            donation went.
+          </p>
+        </div>
+
+        <ul className="flex flex-col gap-4">
+          {GOALS.map((goal) => (
+            <li key={goal.label} className="rounded-box bg-base-100 p-6 shadow-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-semibold">{goal.label}</h3>
+                <p className="text-sm text-base-content/70 tabular-nums">
+                  <span className="text-lg font-bold text-base-content">{goal.current}</span> of {goal.target}
+                </p>
+              </div>
+              <Progress
+                color="primary"
+                value={goal.value}
+                max={100}
+                aria-label={\`\${goal.label}: \${goal.value}% of goal\`}
+                className="mt-4 h-2.5"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-stats-row": `import { Stat } from "@/components/ui/stat";
+
+const STATS = [
+  { title: "Active users", value: "48,200", desc: "+12% this quarter" },
+  { title: "Countries", value: "94", desc: "6 added this year" },
+  { title: "Uptime", value: "99.98%", desc: "Last 12 months" },
+  { title: "Support reply", value: "4 min", desc: "Median, 24/7" },
+];
+
+export function BlockStatsRow() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Growing with the people who use it
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Numbers from our public dashboard, updated every night.
+          </p>
+        </div>
+
+        <Stat direction="responsive" className="mt-12 w-full bg-base-100">
+          {STATS.map((stat) => (
+            <Stat.Item key={stat.title}>
+              <Stat.Title>{stat.title}</Stat.Title>
+              <Stat.Value className="tabular-nums">{stat.value}</Stat.Value>
+              <Stat.Desc>{stat.desc}</Stat.Desc>
+            </Stat.Item>
+          ))}
+        </Stat>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-stats-split": `const STATS = [
+  { value: "12M", label: "Meals delivered since 2019" },
+  { value: "3,400", label: "Partner restaurants" },
+  { value: "28 min", label: "Average delivery time" },
+  { value: "4.8", label: "Rating across both app stores" },
+];
+
+export function BlockStatsSplit() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p className="text-sm font-semibold text-primary">By the numbers</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Small kitchens, delivered at city scale
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            We started with six restaurants in one neighbourhood. Today we
+            deliver in 40 cities and still pay kitchens within a day.
+          </p>
+        </div>
+
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2">
+          {STATS.map((stat) => (
+            <div key={stat.label} className="border-t-2 border-base-content pt-4">
+              <dt className="text-base-content/70">{stat.label}</dt>
+              <dd className="order-first mb-2 text-5xl font-bold tracking-tight tabular-nums">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-team-avatars": `import { Avatar } from "@/components/ui/avatar";
+import Button from "@/components/ui/button";
+
+const PROFILE = "https://img.daisyui.com/images/profile/demo";
+
+const PEOPLE = [
+  { name: "Ada Moreau", role: "Founder", photo: \`\${PROFILE}/wonderperson@192.webp\` },
+  { name: "Ben Okafor", role: "Engineering", photo: \`\${PROFILE}/batperson@192.webp\` },
+  { name: "Chloé Martin", role: "Design", photo: \`\${PROFILE}/distracted1@192.webp\` },
+  { name: "Dev Patel", role: "Engineering", photo: \`\${PROFILE}/spiderperson@192.webp\` },
+  { name: "Elif Yildiz", role: "Support", photo: \`\${PROFILE}/distracted2@192.webp\` },
+];
+
+export function BlockTeamAvatars() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-5xl">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          The people behind the app
+        </h2>
+
+        <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+          {PEOPLE.map((person) => (
+            <li key={person.name} className="flex flex-col items-center text-center">
+              <Avatar src={person.photo} alt="" size="lg" />
+              <h3 className="mt-4 font-semibold">{person.name}</h3>
+              <p className="text-sm text-base-content/70">{person.role}</p>
+            </li>
+          ))}
+          <li className="flex flex-col items-center justify-center rounded-box border-2 border-dashed border-base-300 p-6 text-center">
+            <h3 className="font-semibold">This could be you</h3>
+            <p className="mt-1 text-sm text-base-content/70">We&apos;re hiring two engineers.</p>
+            <Button size="sm" variant="outline" className="mt-4">
+              Open roles
+            </Button>
+          </li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-team-cards": `import { Card } from "@/components/ui/card";
+import Link from "@/components/ui/link";
+
+const PROFILE = "https://img.daisyui.com/images/profile/demo";
+
+const PEOPLE = [
+  { name: "Chloé Martin", role: "Lead Designer", bio: "Ten years designing tools for doctors and nurses. Draws every screen on paper first.", photo: \`\${PROFILE}/distracted1@192.webp\` },
+  { name: "Dev Patel", role: "Staff Engineer", bio: "Keeps the app fast on old phones. Previously built payments at two startups.", photo: \`\${PROFILE}/spiderperson@192.webp\` },
+  { name: "Elif Yildiz", role: "Clinical Advisor", bio: "Practising GP who checks that every feature fits a real consultation.", photo: \`\${PROFILE}/distracted2@192.webp\` },
+];
+
+export function BlockTeamCards() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Meet the team</h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Designers, engineers and clinicians building software for clinics.
+          </p>
+        </div>
+
+        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          {PEOPLE.map((person) => (
+            <li key={person.name}>
+              <Card className="h-full">
+                <Card.Body>
+                  <div className="flex items-center gap-4">
+                    <img src={person.photo} alt="" className="size-14 rounded-field object-cover" />
+                    <div>
+                      <Card.Title className="text-base">{person.name}</Card.Title>
+                      <p className="text-sm text-base-content/70">{person.role}</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-pretty text-base-content/70">{person.bio}</p>
+                  <div className="mt-2 flex gap-1">
+                    <Link href="#" aria-label={\`\${person.name} on LinkedIn\`} variant="hover" className="grid size-8 place-items-center rounded-field text-base-content/70 transition-colors duration-150 ease-out hover:bg-base-200 hover:text-base-content">
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="size-4" aria-hidden="true">
+                        <path d="M4.5 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM3 9h3v12H3V9Zm6 0h3v1.7c.5-.9 1.7-1.9 3.5-1.9 3.6 0 4.5 2.2 4.5 5.3V21h-3v-6.2c0-1.5-.2-3.2-2.2-3.2s-2.8 1.5-2.8 3.2V21H9V9Z" />
+                      </svg>
+                    </Link>
+                    <Link href="#" aria-label={\`Email \${person.name}\`} variant="hover" className="grid size-8 place-items-center rounded-field text-base-content/70 transition-colors duration-150 ease-out hover:bg-base-200 hover:text-base-content">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">
+                        <path d="M3 6h18v12H3zM3 7l9 6 9-6" />
+                      </svg>
+                    </Link>
+                  </div>
+                </Card.Body>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-team-founders": `const PROFILE = "https://img.daisyui.com/images/profile/demo";
+
+const FOUNDERS = [
+  {
+    name: "Ada Moreau",
+    role: "Co-founder, CEO",
+    photo: \`\${PROFILE}/wonderperson@192.webp\`,
+    bio: "Ran logistics for a grocery chain for eight years and kept seeing the same spreadsheet problems. Started the company to fix them.",
+  },
+  {
+    name: "Ben Okafor",
+    role: "Co-founder, CTO",
+    photo: \`\${PROFILE}/batperson@192.webp\`,
+    bio: "Built routing software at two delivery startups. Cares about boring, reliable systems and short meetings.",
+  },
+];
+
+export function BlockTeamFounders() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-5xl">
+        <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Founded by operators</h2>
+
+        <ul className="mt-12 grid gap-12 md:grid-cols-2 md:gap-8">
+          {FOUNDERS.map((person) => (
+            <li key={person.name} className="flex flex-col gap-6 sm:flex-row md:flex-col lg:flex-row">
+              <img
+                src={person.photo}
+                alt=""
+                className="size-40 shrink-0 rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+              />
+              <div>
+                <h3 className="text-xl font-semibold">{person.name}</h3>
+                <p className="text-primary">{person.role}</p>
+                <p className="mt-3 text-pretty text-base-content/70">{person.bio}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-team-grid": `const PROFILE = "https://img.daisyui.com/images/profile/demo";
+
+const PEOPLE = [
+  { name: "Ada Moreau", role: "Founder & CEO", photo: \`\${PROFILE}/wonderperson@192.webp\` },
+  { name: "Ben Okafor", role: "Head of Engineering", photo: \`\${PROFILE}/batperson@192.webp\` },
+  { name: "Chloé Martin", role: "Product Designer", photo: \`\${PROFILE}/distracted1@192.webp\` },
+  { name: "Dev Patel", role: "Backend Engineer", photo: \`\${PROFILE}/spiderperson@192.webp\` },
+  { name: "Elif Yildiz", role: "Customer Success", photo: \`\${PROFILE}/distracted2@192.webp\` },
+  { name: "Finn Larsen", role: "Frontend Engineer", photo: \`\${PROFILE}/superperson@192.webp\` },
+  { name: "Grace Liu", role: "Marketing", photo: \`\${PROFILE}/distracted3@192.webp\` },
+  { name: "Hugo Silva", role: "Sales", photo: \`\${PROFILE}/averagebulk@192.webp\` },
+];
+
+export function BlockTeamGrid() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-semibold text-primary">Our team</p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Twelve people, four time zones, one product
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Small on purpose. Everyone talks to customers every week.
+          </p>
+        </div>
+
+        <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+          {PEOPLE.map((person) => (
+            <li key={person.name} className="flex flex-col items-center text-center">
+              <img
+                src={person.photo}
+                alt=""
+                className="size-32 rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10 sm:size-40"
+              />
+              <h3 className="mt-4 font-semibold">{person.name}</h3>
+              <p className="text-sm text-base-content/70">{person.role}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-team-list": `import { Avatar } from "@/components/ui/avatar";
+
+const PROFILE = "https://img.daisyui.com/images/profile/demo";
+
+const PEOPLE = [
+  { name: "Ada Moreau", role: "Managing Partner", focus: "Strategy, finance", photo: \`\${PROFILE}/wonderperson@192.webp\` },
+  { name: "Ben Okafor", role: "Partner", focus: "Technology, data", photo: \`\${PROFILE}/batperson@192.webp\` },
+  { name: "Grace Liu", role: "Partner", focus: "Brand, growth", photo: \`\${PROFILE}/distracted3@192.webp\` },
+  { name: "Hugo Silva", role: "Principal", focus: "Operations", photo: \`\${PROFILE}/averagebulk@192.webp\` },
+];
+
+export function BlockTeamList() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Partners</h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            Every client works directly with a partner, from the first call to
+            the final report.
+          </p>
+        </div>
+
+        <ul className="divide-y divide-base-300 border-y border-base-300">
+          {PEOPLE.map((person) => (
+            <li key={person.name}>
+              <a href="#" className="group flex items-center gap-4 py-5">
+                <Avatar src={person.photo} alt="" size="sm" />
+                <div className="min-w-0 grow">
+                  <h3 className="font-semibold">{person.name}</h3>
+                  <p className="text-sm text-base-content/70">{person.role}</p>
+                </div>
+                <p className="hidden text-sm text-base-content/70 sm:block">{person.focus}</p>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0 text-base-content/40 transition-[translate,color] duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-base-content rtl:rotate-180" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-testimonials-carousel": `import { Avatar } from "@/components/ui/avatar";
+import { Rating } from "@/components/ui/rating";
+import { Carousel } from "@/components/ui/carousel";
+
+const STOCK = "https://img.daisyui.com/images/stock";
+
+const REVIEWS = [
+  { name: "Clara B.", place: "Lisbon", avatar: \`\${STOCK}/photo-1534528741775-53994a69daeb.webp\`, quote: "The guide knew every back street. We ate where locals eat and never waited in a line." },
+  { name: "Noah F.", place: "Kyoto", avatar: \`\${STOCK}/photo-1567653418876-5bb0e566e1c2.webp\`, quote: "Booked the night before and everything was ready at the station. Zero stress." },
+  { name: "Ines R.", place: "Marrakesh", avatar: \`\${STOCK}/photo-1635805737707-575885ab0820.webp\`, quote: "Small group, great pace, and they sorted a missed train for us within minutes." },
+  { name: "Sam T.", place: "Oaxaca", avatar: \`\${STOCK}/photo-1534528741775-53994a69daeb.webp\`, quote: "Best food tour I've done. The mole tasting alone was worth the trip." },
+  { name: "Yuki H.", place: "Tbilisi", avatar: \`\${STOCK}/photo-1567653418876-5bb0e566e1c2.webp\`, quote: "Felt like visiting a friend's city. Already planning the next one." },
+];
+
+export function BlockTestimonialsCarousel() {
+  return (
+    <section className="w-full bg-base-100 py-16 sm:py-24">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-6">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Travellers&apos; reviews
+          </h2>
+          <p className="mt-2 text-base-content/70">Swipe to read more.</p>
+        </div>
+        <p className="text-sm text-base-content/70">
+          <span className="text-lg font-bold text-base-content tabular-nums">4.9</span> average from 6,300 trips
+        </p>
+      </div>
+
+      <Carousel className="mx-auto mt-10 w-full max-w-6xl gap-4 scroll-px-6 px-6 pb-2">
+        {REVIEWS.map((review) => (
+          <Carousel.Item key={review.name + review.place} className="w-[85%] sm:w-[45%] lg:w-[30%]">
+            <figure className="flex w-full flex-col rounded-box border border-base-300 p-6">
+              <Rating name={\`rating-\${review.place}\`} value={5} readOnly size="xs">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Rating.Item key={star} itemIndex={star} color="bg-warning" />
+                ))}
+              </Rating>
+              <blockquote className="mt-4 grow text-pretty">&ldquo;{review.quote}&rdquo;</blockquote>
+              <figcaption className="mt-6 flex items-center gap-3">
+                <Avatar src={review.avatar} alt="" size="xs" />
+                <div>
+                  <p className="text-sm font-semibold">{review.name}</p>
+                  <p className="text-sm text-base-content/70">Trip to {review.place}</p>
+                </div>
+              </figcaption>
+            </figure>
+          </Carousel.Item>
+        ))}
+      </Carousel>
+    </section>
+  );
+}
+`,
+  "block-testimonials-grid": `import { Avatar } from "@/components/ui/avatar";
+import { Rating } from "@/components/ui/rating";
+
+const STOCK = "https://img.daisyui.com/images/stock";
+
+const REVIEWS = [
+  {
+    quote: "Setup took one afternoon. By Monday the whole support team had moved over and nobody asked for the old tool back.",
+    name: "Jonas Weber",
+    role: "Support Lead, Kestrel",
+    avatar: \`\${STOCK}/photo-1534528741775-53994a69daeb.webp\`,
+  },
+  {
+    quote: "The reports alone are worth it. I used to spend Friday building slides; now I send a link.",
+    name: "Aisha Khan",
+    role: "COO, Halcyon",
+    avatar: \`\${STOCK}/photo-1567653418876-5bb0e566e1c2.webp\`,
+  },
+  {
+    quote: "Customers notice. Our reply time dropped from a day to under an hour and reviews went up with it.",
+    name: "Tomás Ruiz",
+    role: "Founder, Vertex",
+    avatar: \`\${STOCK}/photo-1635805737707-575885ab0820.webp\`,
+  },
+];
+
+export function BlockTestimonialsGrid() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Loved by support teams
+          </h2>
+          <p className="mt-4 text-lg text-pretty text-base-content/70">
+            4.9 out of 5 from more than 1,200 reviews.
+          </p>
+        </div>
+
+        <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          {REVIEWS.map((review) => (
+            <li key={review.name}>
+              <figure className="flex h-full flex-col rounded-box bg-base-100 p-6 shadow-sm">
+                <Rating name={\`rating-\${review.name}\`} value={5} readOnly size="xs">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Rating.Item key={star} itemIndex={star} color="bg-warning" />
+                  ))}
+                </Rating>
+                <blockquote className="mt-4 text-pretty">&ldquo;{review.quote}&rdquo;</blockquote>
+                <figcaption className="mt-6 flex items-center gap-3 pt-6 shadow-[0_-1px_0] shadow-base-300">
+                  <Avatar src={review.avatar} alt="" size="xs" />
+                  <div>
+                    <p className="text-sm font-semibold">{review.name}</p>
+                    <p className="text-sm text-base-content/70">{review.role}</p>
+                  </div>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-testimonials-masonry": `import { Avatar } from "@/components/ui/avatar";
+
+const REVIEWS = [
+  { name: "Priya S.", handle: "@priyabuilds", quote: "Shipped our landing page in a day. The components just fit together." },
+  { name: "Leo M.", handle: "@leomakes", quote: "I've tried every UI kit out there. This is the first one where I didn't fight the styles after a week. Themes switch cleanly and the props are typed, which saves me a lot of guessing." },
+  { name: "Hana K.", handle: "@hanak", quote: "The docs answer the question before I have it." },
+  { name: "Ravi P.", handle: "@ravip", quote: "Dark mode worked on the first try. That has never happened to me before." },
+  { name: "Sofia D.", handle: "@sofiad", quote: "Our design system was 4,000 lines of CSS. Now it's a theme file and these components. New hires are productive on day two." },
+  { name: "Omar A.", handle: "@omar_a", quote: "Copy, paste, done. Exactly what I want from a component library." },
+];
+
+export function BlockTestimonialsMasonry() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="max-w-xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+          What developers are saying
+        </h2>
+
+        <ul className="mt-12 columns-1 gap-4 sm:columns-2 lg:columns-3">
+          {REVIEWS.map((review) => (
+            <li key={review.handle} className="mb-4 break-inside-avoid">
+              <figure className="rounded-box bg-base-100 p-6 shadow-sm">
+                <figcaption className="flex items-center gap-3">
+                  <Avatar placeholder size="xs">
+                    <span className="text-xs">{review.name.slice(0, 1)}</span>
+                  </Avatar>
+                  <div>
+                    <p className="text-sm font-semibold">{review.name}</p>
+                    <p className="text-sm text-base-content/60">{review.handle}</p>
+                  </div>
+                </figcaption>
+                <blockquote className="mt-4 text-pretty">{review.quote}</blockquote>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-testimonials-quote": `import { Avatar } from "@/components/ui/avatar";
+import { Rating } from "@/components/ui/rating";
+
+export function BlockTestimonialsQuote() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <figure className="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <Rating name="quote-rating" value={5} readOnly size="sm">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <Rating.Item key={star} itemIndex={star} color="bg-warning" />
+          ))}
+        </Rating>
+
+        <blockquote className="mt-6 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          &ldquo;We replaced three tools and a weekly status meeting. The team
+          finally knows what everyone is working on without asking.&rdquo;
+        </blockquote>
+
+        <figcaption className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:gap-6 sm:text-start">
+          <div className="flex items-center gap-3">
+            <Avatar
+              src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"
+              alt=""
+              size="sm"
+            />
+            <div>
+              <p className="font-semibold">Maya Lindqvist</p>
+              <p className="text-sm text-base-content/70">Head of Product, Northwind</p>
+            </div>
+          </div>
+          <span className="hidden h-10 w-px bg-base-300 sm:block" aria-hidden="true" />
+          <span className="flex items-center gap-2 text-base-content/60">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" className="size-6" aria-hidden="true">
+              <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+            </svg>
+            <span className="text-lg font-semibold tracking-tight">Northwind</span>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+  );
+}
+`,
+  "block-testimonials-split": `export function BlockTestimonialsSplit() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-24">
+      <figure className="mx-auto grid max-w-6xl items-center gap-12 md:grid-cols-[2fr_3fr] md:gap-16">
+        <img
+          src="/images/blocks/person.svg"
+          alt="Portrait of Elena Novak"
+          className="aspect-[4/5] w-full rounded-box object-cover outline-1 -outline-offset-1 outline-base-content/10"
+        />
+
+        <div>
+          <svg viewBox="0 0 24 24" fill="currentColor" className="size-10 text-primary" aria-hidden="true">
+            <path d="M4 11a5 5 0 0 1 5-5v2a3 3 0 0 0-3 3h3v7H4v-7Zm11 0a5 5 0 0 1 5-5v2a3 3 0 0 0-3 3h3v7h-5v-7Z" />
+          </svg>
+          <blockquote className="mt-6 text-2xl font-medium tracking-tight text-pretty sm:text-3xl">
+            &ldquo;I hired four designers through the platform in a month. Every
+            one of them is still with us two years later.&rdquo;
+          </blockquote>
+          <figcaption className="mt-8">
+            <p className="font-semibold">Elena Novak</p>
+            <p className="text-base-content/70">Design Director, Meridian</p>
+          </figcaption>
+
+          <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-base-300 pt-8">
+            <div>
+              <dt className="text-sm text-base-content/70">Time to hire</dt>
+              <dd className="order-first text-3xl font-bold tabular-nums">−60%</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-base-content/70">Two-year retention</dt>
+              <dd className="order-first text-3xl font-bold tabular-nums">100%</dd>
+            </div>
+          </dl>
+        </div>
+      </figure>
     </section>
   );
 }
