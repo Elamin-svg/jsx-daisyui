@@ -3,9 +3,8 @@
 import { docsByGroup } from "@/lib/docs";
 import GithubIcon from "@/components/icons/github";
 import Button from "@registry/components/react/forms/button";
-import Divider from "@registry/components/react/layout/divider";
 import { Drawer, useDrawer } from "@registry/components/react/layout/drawer";
-import { LayoutGrid, Menu, Paperclip } from "lucide-react";
+import { Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,32 +16,19 @@ export default function Navbar() {
   return (
     <header className="border-b border-base-200 fixed top-0 z-10 left-0 w-screen bg-base-100 md:px-4">
       <div className="navbar max-w-7xl container mx-auto bg-base-100">
-        <div className="navbar-start md:hidden">
-          <DrawerNavbar />
+        <div className="navbar-start gap-2">
+          <div className="md:hidden">
+            <DrawerNavbar />
+          </div>
+          <HomeLink className="hidden md:flex" />
         </div>
 
-        <div className="navbar-center md:navbar-start">
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src={Logo}
-              alt=""
-              width={24}
-              height={24}
-              priority
-              className="size-6 shrink-0"
-            />
-            <span className="text-sm font-bold tracking-widest">
-              jsx daisyUI
-            </span>
-          </Link>
+        <div className="navbar-center self-stretch">
+          <HomeLink className="md:hidden" />
+          <NavLinks />
         </div>
 
         <div className="navbar-end gap-1">
-          <NavDocsLink />
-          <Divider
-            direction="horizontal"
-            className="h-8 mx-0 my-auto hidden md:inline-flex"
-          />
           <Search />
           <div className="hidden md:flex gap-1">
             <ThemeController />
@@ -54,23 +40,51 @@ export default function Navbar() {
   );
 }
 
-// desktop only
-function NavDocsLink() {
+function HomeLink({ className = "" }: { className?: string }) {
   return (
-    <div className="hidden md:flex gap-1">
-      <Link href="/docs">
-        <Button size="sm" variant="ghost" className="text-sm font-normal">
-          <Paperclip className="size-3.5 mr-1" />
-          Docs
-        </Button>
-      </Link>
-      <Link href="/blocks">
-        <Button size="sm" variant="ghost" className="text-sm font-normal">
-          <LayoutGrid className="size-3.5 mr-1" />
-          Blocks
-        </Button>
-      </Link>
-    </div>
+    <Link href="/" className={`items-center gap-2 ${className}`}>
+      <Image
+        src={Logo}
+        alt=""
+        width={24}
+        height={24}
+        priority
+        className="size-6 shrink-0"
+      />
+      <span className="text-sm font-bold tracking-widest">jsx daisyUI</span>
+    </Link>
+  );
+}
+
+const navLinks = [
+  { href: "/docs", label: "Docs" },
+  { href: "/blocks", label: "Blocks" },
+];
+
+// desktop only
+function NavLinks() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Main" className="hidden md:flex h-full gap-6">
+      {navLinks.map(({ href, label }) => {
+        const active = pathname.startsWith(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`relative flex h-full items-center text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:h-0.5 after:rounded-full after:transition-colors ${
+              active
+                ? "text-base-content after:bg-base-content"
+                : "text-base-content/60 hover:text-base-content after:bg-transparent"
+            }`}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
