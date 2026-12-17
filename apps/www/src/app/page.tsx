@@ -1,12 +1,14 @@
 ﻿import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
+import { ArrowRight, Copy, Palette, ShieldCheck } from "lucide-react";
 import Button from "@registry/components/react/forms/button";
-import { ArrowRight } from "lucide-react";
 import Badge from "@registry/components/react/data-display/badge";
+import { MockupCode } from "@registry/components/react/data-display/mockup";
 import DaisyuiLogo from "../../public/logos/daisyui.svg";
 import SolidjsLogo from "../../public/logos/solidjs.webp";
 import ReactLogo from "../../public/logos/react.svg";
+import { blockCategories } from "@/lib/blocks";
 
 export const metadata: Metadata = {
   title: "React DaisyUI Components for Tailwind CSS",
@@ -25,63 +27,127 @@ export const metadata: Metadata = {
   },
 };
 
+const COMPONENT_COUNT = 60;
+const blockTotal = blockCategories.reduce((sum, c) => sum + c.blocks.length, 0);
+
+const features = [
+  {
+    icon: Copy,
+    title: "The code is yours",
+    description:
+      "One command copies a component into your project. Change it however you like. No package to keep up to date.",
+  },
+  {
+    icon: Palette,
+    title: "Every daisyUI theme",
+    description:
+      "Built on daisyUI 5 and Tailwind CSS 4. Switch between the 35 built-in themes or your own, and every block follows.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Typed from the start",
+    description:
+      "Each variant is a TypeScript prop, so your editor shows the options and catches typos before the browser does.",
+  },
+];
+
+const inlineLogo = "inline-block size-[0.85em] align-[-0.1em] mx-[0.08em]";
+const section = "container mx-auto max-w-7xl px-2";
+
 export default function Home() {
   return (
-    <main className="min-h-[calc(100vh-80px)] bg-base-100 flex flex-col container mx-auto pt-20 md:pt-24  pb-6 ">
-      <section className="flex items-center justify-center px-6 text-left md:text-center gap-5">
-        <div className="flex flex-col justify-center items-center">
-          <div className="flex items-center gap-8 mb-10 mr-auto md:mx-auto">
-            <Image
-              src={ReactLogo}
-              alt="React"
-              width={96}
-              height={96}
-              loading="eager"
-              className="size-16 md:size-24"
-            />{" "}
-            <div className="relative flex flex-col items-center gap-1.5">
-              <Image
-                src={SolidjsLogo}
-                alt="SolidJS"
-                width={96}
-                height={96}
-                loading="eager"
-                className="size-16 mt-2 md:size-24 opacity-40  grayscale"
-              />
-              <Badge size="xs" variant="soft">
-                Coming Soon
-              </Badge>
-            </div>
-            <Image
-              src={DaisyuiLogo}
-              alt="DaisyUI"
-              width={96}
-              height={96}
-              loading="eager"
-              className="size-16 md:size-24"
-            />
-          </div>
-
-          <div className="flex flex-col gap-5 max-w-3xl">
-            <h1 className="text-5xl md:text-6xl font-medium tracking-tight">
-              Beautiful DaisyUI components, made for React
-            </h1>
-            <p className="text-base-content/60 text-xl mx-auto max-w-xl leading-relaxed">
-              jsx-daisyui is a React component library built on top of DaisyUI,
-              providing a seamless way to use DaisyUI's design system in your
-              projects. SolidJS support is on the roadmap — stay tuned!
-            </p>
-          </div>
-
-          <div className="mt-6 flex w-full sm:w-fit sm:flex-row flex-col gap-2 sm:gap-4 mr-auto md:mx-auto">
+    <main className="bg-base-100">
+      {/* Hero — Relume Header 26 layout: stacked and centered */}
+      <section className="md:px-4">
+        <div className={`${section} flex flex-col items-center py-16 text-center md:py-24 lg:py-28`}>
+          <Link href="/blocks" className="mb-6">
+            <Badge variant="outline" className="gap-1.5 py-3 hover:border-base-content/30">
+              New: {blockTotal} ready-made blocks <ArrowRight className="size-3.5" />
+            </Badge>
+          </Link>
+          <h1 className="max-w-4xl text-5xl font-semibold tracking-tight text-balance md:text-7xl">
+            Beautiful{" "}
+            <Image src={DaisyuiLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
+            daisyUI components and blocks for{" "}
+            <Image src={ReactLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
+            React
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-base-content/70 md:text-xl">
+            {COMPONENT_COUNT} typed components and {blockTotal} page sections.
+            Copy what you need, and the code lives in your project.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/docs/introduction">
-              <Button size="lg" wide color="primary">
-                Get Started <ArrowRight />
+              <Button size="lg" color="primary">
+                Add your first component <ArrowRight className="size-4" />
+              </Button>
+            </Link>
+            <Link href="/blocks">
+              <Button size="lg" variant="ghost">
+                Browse blocks
               </Button>
             </Link>
           </div>
+          <p className="mt-6 flex items-center gap-2 text-sm text-base-content/60">
+            <Image src={SolidjsLogo} alt="" width={16} height={16} className="size-4" />
+            SolidJS support is on the way.
+          </p>
+
+          <div className="mt-16 w-full max-w-2xl text-left">
+            <MockupCode className="bg-neutral text-neutral-content">
+              <MockupCode.Line prefix="$">npx jsx-daisyui add button</MockupCode.Line>
+              <MockupCode.Line prefix=">" className="text-success">
+                ✅ button → components/ui/button.tsx
+              </MockupCode.Line>
+            </MockupCode>
+            <div className="mt-8 flex items-center gap-4">
+              <div className="hidden shrink-0 items-end gap-1 text-base-content/50 sm:flex">
+                <span className="mb-6 -rotate-6 font-[cursive] text-sm">and it&apos;s ready</span>
+                <HandDrawnArrow className="h-10 w-16" />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button color="primary">Primary</Button>
+                <Button color="secondary" variant="soft">
+                  Soft
+                </Button>
+                <Button variant="outline">Outline</Button>
+                <Button variant="ghost">Ghost</Button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* Features */}
+      <section className="border-t border-base-300 md:px-4">
+        <div className={`${section} grid grid-cols-1 gap-10 py-16 md:grid-cols-3 md:py-20`}>
+          {features.map(({ icon: Icon, title, description }) => (
+            <div key={title}>
+              <Icon className="mb-4 size-6 text-primary" aria-hidden />
+              <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+              <p className="leading-relaxed text-base-content/70">{description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
     </main>
+  );
+}
+function HandDrawnArrow({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 40"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <path d="M3 8c9 -4 22 -3 31 5s16 17 25 18" />
+      <path d="M50 25.5c3.5 2.5 6.5 4.5 9 5.5c-3 1.5 -6 3.5 -8.5 6" />
+    </svg>
   );
 }
