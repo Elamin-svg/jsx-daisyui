@@ -34,9 +34,18 @@ type Props = {
   code?: string;
   label?: string;
   className?: string;
+  /** "block" renders full width without padding or a height cap. */
+  layout?: "center" | "block";
 };
 
-function PreviewComponent({ name, children, code, label, className }: Props) {
+function PreviewComponent({
+  name,
+  children,
+  code,
+  label,
+  className,
+  layout = "center",
+}: Props) {
   //safe indexed access to avoid TS error
   const item = name ? (registry as Record<string, any>)[name] : null;
   const Component = item?.component;
@@ -113,7 +122,13 @@ function PreviewComponent({ name, children, code, label, className }: Props) {
         </div>
         <div className="overflow-x-auto">
           {tab === "preview" ? (
-            <div className="p-4 overflow-x-auto  min-w-xs  min-h-80 max-h-140 h-fit flex flex-wrap items-center justify-center gap-4 bg-base-100">
+            <div
+              className={
+                layout === "block"
+                  ? "min-w-xs bg-base-100"
+                  : "p-4 overflow-x-auto  min-w-xs  min-h-80 max-h-140 h-fit flex flex-wrap items-center justify-center gap-4 bg-base-100"
+              }
+            >
               {Component ? (
                 <Suspense fallback={<Loader variant="ring" />}>
                   <Component />
