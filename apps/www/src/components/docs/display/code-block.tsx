@@ -2,14 +2,9 @@
 
 import { useState, useEffect, useRef, memo, useCallback } from "react";
 import { codeToHtml } from "shiki";
+import { codeTheme } from "@/lib/code-theme";
 import { Copy, Check } from "lucide-react";
 import Button from "@registry/components/react/forms/button";
-
-function getTheme(): string {
-  return document.documentElement.getAttribute("data-theme") === "dark"
-    ? "github-dark"
-    : "light-plus";
-}
 
 type Props = {
   code: string;
@@ -31,26 +26,13 @@ function CodeBlockComponent({ code, label, lang = "tsx", className }: Props) {
   }, []);
 
   const highlight = useCallback(async () => {
-    const html = await codeToHtml(code, { lang, theme: getTheme() });
+    const html = await codeToHtml(code, { lang, theme: codeTheme });
     if (mountedRef.current) setHighlighted(html);
   }, [code, lang]);
 
   useEffect(() => {
     highlight();
   }, [highlight]);
-
-  useEffect(() => {
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.attributeName === "data-theme") {
-          highlight();
-          break;
-        }
-      }
-    });
-    observer.observe(document.documentElement, { attributes: true });
-    return () => observer.disconnect();
-  }, [code, highlight]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code);

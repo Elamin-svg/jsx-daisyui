@@ -9,6 +9,27 @@
   scrollbar-gutter: stable;
 }
 
+/* Syntax colors for code previews (see src/lib/code-theme.ts), derived from
+   the active daisyUI theme. Mixing with base-content keeps them readable on
+   base-100 in light and dark themes alike. */
+:root,
+[data-theme] {
+  --shiki-foreground: var(--color-base-content);
+  --shiki-background: var(--color-base-100);
+  --shiki-token-keyword: color-mix(in oklab, var(--color-secondary) 65%, var(--color-base-content));
+  --shiki-token-function: color-mix(in oklab, var(--color-primary) 65%, var(--color-base-content));
+  --shiki-token-string: color-mix(in oklab, var(--color-success) 60%, var(--color-base-content));
+  --shiki-token-string-expression: color-mix(in oklab, var(--color-accent) 60%, var(--color-base-content));
+  --shiki-token-constant: color-mix(in oklab, var(--color-info) 60%, var(--color-base-content));
+  --shiki-token-parameter: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-content));
+  --shiki-token-link: color-mix(in oklab, var(--color-info) 60%, var(--color-base-content));
+  --shiki-token-punctuation: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  --shiki-token-comment: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --shiki-token-inserted: var(--color-success);
+  --shiki-token-deleted: var(--color-error);
+  --shiki-token-changed: var(--color-warning);
+}
+
 @layer utilities {
   .badge-neutral {
     @apply bg-base-300 text-base-content;
