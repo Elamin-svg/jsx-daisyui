@@ -56,48 +56,48 @@ const features = [
 ];
 
 const inlineLogo = "inline-block size-[0.85em] align-[-0.1em] mx-[0.08em]";
-const section = "container mx-auto max-w-7xl px-2";
+const section = "container mx-auto max-w-7xl px-4 md:px-2";
 
 export default function Home() {
   return (
     <main className="bg-base-100">
-      {/* Hero — Relume Header 26 layout: stacked and centered */}
+      {/* Hero — Relume Header 26 layout: stacked, left-aligned on phones and centered from md up */}
       <section className="md:px-4">
-        <div className={`${section} flex flex-col items-center py-16 text-center md:py-24 lg:py-28`}>
+        <div className={`${section} flex flex-col items-start py-12 text-left md:items-center md:py-24 md:text-center lg:py-28`}>
           <Link href="/blocks" className="mb-6">
             <Badge variant="outline" className="gap-1.5 py-3 hover:border-base-content/30">
               New: {blockTotal} ready-made blocks <ArrowRight className="size-3.5" />
             </Badge>
           </Link>
-          <h1 className="max-w-4xl text-5xl font-semibold tracking-tight text-balance md:text-7xl">
+          <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-7xl">
             Beautiful{" "}
             <Image src={DaisyuiLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
             daisyUI components and blocks for{" "}
             <Image src={ReactLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
             React
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-base-content/70 md:text-xl">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-pretty text-base-content/70 md:mt-6 md:text-xl">
             {COMPONENT_COUNT} typed components and {blockTotal} page sections.
             Copy what you need, and the code lives in your project.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row md:justify-center">
             <Link href="/docs/introduction">
-              <Button size="lg" color="primary">
+              <Button size="lg" color="primary" className="w-full sm:w-auto">
                 Add your first component <ArrowRight className="size-4" />
               </Button>
             </Link>
             <Link href="/blocks">
-              <Button size="lg" variant="ghost">
+              <Button size="lg" variant="ghost" className="w-full border-base-300 sm:w-auto sm:border-transparent">
                 Browse blocks
               </Button>
             </Link>
           </div>
-          <p className="mt-6 flex items-center gap-2 text-sm text-base-content/60">
+          <p className="mt-5 flex items-center gap-2 text-sm text-base-content/60 md:mt-6">
             <Image src={SolidjsLogo} alt="" width={16} height={16} className="size-4" />
             SolidJS support is on the way.
           </p>
 
-          <div className="mt-16 w-full max-w-2xl text-left">
+          <div className="mt-12 w-full max-w-2xl text-left md:mt-16">
             <MockupCode className="bg-neutral text-neutral-content">
               <MockupCode.Line prefix="$">npx jsx-daisyui add button</MockupCode.Line>
               <MockupCode.Line prefix=">" className="text-success">
@@ -136,7 +136,7 @@ export default function Home() {
                 components.
               </p>
             </div>
-            <Link href="/blocks">
+            <Link href="/blocks" className="-ms-4 md:ms-0">
               <Button variant="ghost">
                 See all {blockCategories.length} categories <ArrowRight className="size-4" />
               </Button>
