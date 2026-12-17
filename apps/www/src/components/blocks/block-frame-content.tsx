@@ -1,23 +1,15 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 import { registry } from "@registry/previews/react/__index__";
 import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
-/** Renders one block inside the preview iframe (see BlockFrame). */
+/**
+ * Renders one block inside the preview iframe. BlockFrame on the parent page
+ * sets the iframe's theme, so a block can follow the site or use its own.
+ */
 export function BlockFrameContent({ name }: { name: string }) {
   const Component = (registry as Record<string, { component: React.ComponentType }>)[name]?.component;
-
-  // The parent page saves the theme to localStorage; follow it here.
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === "theme" && event.newValue) {
-        document.documentElement.setAttribute("data-theme", event.newValue);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
 
   if (!Component) return null;
 
