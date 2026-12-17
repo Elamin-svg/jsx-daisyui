@@ -9,6 +9,7 @@ import {
   useCallback,
 } from "react";
 import { codeToHtml } from "shiki";
+import { codeTheme } from "@/lib/code-theme";
 import { registry } from "@registry/previews/react/__index__";
 import Loader from "@registry/components/react/feedback/loading";
 import Button from "@registry/components/react/forms/button";
@@ -17,18 +18,11 @@ import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
 const highlightCache = new Map<string, string>();
 
-async function getHighlighted(code: string, theme: string): Promise<string> {
-  const key = `${theme}::${code}`;
-  if (highlightCache.has(key)) return highlightCache.get(key)!;
-  const html = await codeToHtml(code, { lang: "tsx", theme });
-  highlightCache.set(key, html);
+async function getHighlighted(code: string): Promise<string> {
+  if (highlightCache.has(code)) return highlightCache.get(code)!;
+  const html = await codeToHtml(code, { lang: "tsx", theme: codeTheme });
+  highlightCache.set(code, html);
   return html;
-}
-
-function getTheme(): string {
-  return document.documentElement.getAttribute("data-theme") === "dark"
-    ? "github-dark"
-    : "light-plus";
 }
 
 type Props = {
@@ -88,27 +82,13 @@ function PreviewComponent({
 
   const highlight = useCallback(async () => {
     if (!code) return;
-    const html = await getHighlighted(code, getTheme());
+    const html = await getHighlighted(code);
     if (mountedRef.current) setHighlighted(html);
   }, [code]);
 
   useEffect(() => {
     highlight();
   }, [highlight]);
-
-  useEffect(() => {
-    if (!code) return;
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.attributeName === "data-theme") {
-          highlight();
-          break;
-        }
-      }
-    });
-    observer.observe(document.documentElement, { attributes: true });
-    return () => observer.disconnect();
-  }, [code, highlight]);
 
   if (name && !item) {
     return (
