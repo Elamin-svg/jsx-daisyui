@@ -24,34 +24,28 @@ export type BlockFrameMessage =
   | { type: typeof BLOCK_FRAME_MESSAGE.theme; theme: string };
 
 /**
- * Shows a block in an iframe sized to the chosen viewport. Inside the iframe
- * the block's sm:/md:/lg: breakpoints react to the preview width, the same
- * way they would on a real device. The iframe grows to fit the block, and it
- * uses the block's own theme or, without one, the site theme.
+ * Shows a block in an iframe sized to a tablet or phone width. Inside the
+ * iframe the block's sm:/md:/lg: breakpoints react to that width, the same
+ * way they would on a real device. The iframe grows to fit the block and
+ * follows the site theme.
  */
 export function BlockFrame({
   name,
   title,
-  viewport = "desktop",
-  theme = null,
+  viewport = "mobile",
 }: {
   name: string;
   title: string;
   viewport?: BlockViewport;
-  /** Theme for this block only; null follows the site theme. */
-  theme?: string | null;
 }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const themeRef = useRef(theme);
-  themeRef.current = theme;
   const [height, setHeight] = useState<number | null>(null);
 
   const sendTheme = useCallback(() => {
     const target = iframeRef.current?.contentWindow;
     if (!target) return;
-    const next =
-      themeRef.current ?? document.documentElement.getAttribute("data-theme") ?? "dark";
-    const message: BlockFrameMessage = { type: BLOCK_FRAME_MESSAGE.theme, theme: next };
+    const theme = document.documentElement.getAttribute("data-theme") ?? "dark";
+    const message: BlockFrameMessage = { type: BLOCK_FRAME_MESSAGE.theme, theme };
     target.postMessage(message, window.location.origin);
   }, []);
 
@@ -67,10 +61,10 @@ export function BlockFrame({
     return () => window.removeEventListener("message", onMessage);
   }, [sendTheme]);
 
-  // A newly chosen block theme.
-  useEffect(sendTheme, [theme, sendTheme]);
+  // Covers an iframe that loaded before this component hydrated.
+  useEffect(sendTheme, [sendTheme]);
 
-  // Site theme changes, while the block has no theme of its own.
+  // Site theme changes.
   useEffect(() => {
     const observer = new MutationObserver(sendTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
