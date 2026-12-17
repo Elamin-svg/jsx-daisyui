@@ -24,7 +24,7 @@ export default function Navbar() {
         </div>
 
         <div className="navbar-center self-stretch">
-          <HomeLink className="md:hidden" />
+          <HomeLink className="flex md:hidden" />
           <NavLinks />
         </div>
 
