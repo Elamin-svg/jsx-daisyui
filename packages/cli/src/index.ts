@@ -1,15 +1,11 @@
 #!/usr/bin/env node
 import { add } from "./commands/add.js";
-import { addBlock } from "./commands/add-block.js";
-import { listBlocks } from "./commands/blocks.js";
 
 const USAGE = `Usage:
   jsx-daisyui add <component>     Add a component, e.g. button
-  jsx-daisyui add <block>         Add a block and the components it uses, e.g. block-hero-overlay
-  jsx-daisyui blocks [category]   List blocks, e.g. blocks hero
 
 Options:
-  --overwrite                     Replace a component or block that already exists`;
+  --overwrite                     Replace a component that already exists`;
 
 const NAME = /^[a-z0-9-]+$/;
 
@@ -41,13 +37,8 @@ if (command === "add") {
     console.log(USAGE);
     process.exit(1);
   }
-  const ok = name.startsWith("block-")
-    ? await addBlock(name, { overwrite })
-    : await add(name, { overwrite });
+  const ok = await add(name, { overwrite });
   if (!ok) process.exit(1);
-} else if (command === "blocks") {
-  const category = parseName(arg, "category") ?? undefined;
-  if (!(await listBlocks(category))) process.exit(1);
 } else {
   if (command) console.error(`Unknown command: "${command}".`);
   console.log(USAGE);
