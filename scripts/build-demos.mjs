@@ -8,6 +8,7 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DEMOS_ROOT = path.join(ROOT, "registry/demos/react");
+const BLOCKS_ROOT = path.join(ROOT, "registry/blocks/react");
 const OUT_INDEX = path.join(ROOT, "registry/previews/react/__index__.tsx");
 const OUT_SOURCES = path.join(ROOT, "registry/previews/react/__sources__.ts");
 
@@ -34,17 +35,17 @@ function toDisplaySource(source) {
   );
 }
 
-function collectDemos(dir, relPath = "") {
+function collectDemos(dir, importBase, relPath = "") {
   const entries = [];
   for (const item of fs.readdirSync(dir)) {
     const full = path.join(dir, item);
     if (fs.statSync(full).isDirectory()) {
       const childRel = relPath ? `${relPath}/${item}` : item;
-      entries.push(...collectDemos(full, childRel));
+      entries.push(...collectDemos(full, importBase, childRel));
     } else if (item.endsWith(".tsx")) {
       const slug = item.replace(/\.tsx$/, "");
       const exportName = toPascalCase(slug);
-      const importPath = `@registry/demos/react/${relPath}/${slug}`;
+      const importPath = `${importBase}/${relPath}/${slug}`;
       const raw = fs.readFileSync(full, "utf-8");
       const source = toDisplaySource(raw);
       entries.push({ name: slug, exportName, importPath, source });
@@ -53,7 +54,20 @@ function collectDemos(dir, relPath = "") {
   return entries;
 }
 
-const demos = collectDemos(DEMOS_ROOT);
+const demos = [
+  ...collectDemos(DEMOS_ROOT, "@registry/demos/react"),
+  ...(fs.existsSync(BLOCKS_ROOT)
+    ? collectDemos(BLOCKS_ROOT, "@registry/blocks/react")
+    : []),
+];
+
+const seen = new Set();
+for (const demo of demos) {
+  if (seen.has(demo.name)) {
+    throw new Error(`Duplicate demo name "${demo.name}" in ${demo.importPath}`);
+  }
+  seen.add(demo.name);
+}
 
 // ── __index__.tsx — components only, no source strings ──────────────────────
 
