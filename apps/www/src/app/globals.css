@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @source "../../../../registry";
 @plugin "daisyui" {
-  themes: light --default, dark --prefersdark;
+  themes: all;
 }
 @plugin "tailwindcss-motion";
 
