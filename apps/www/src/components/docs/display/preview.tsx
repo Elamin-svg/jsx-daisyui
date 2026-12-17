@@ -11,6 +11,8 @@ import {
 import { codeToHtml } from "shiki";
 import { registry } from "@registry/previews/react/__index__";
 import Loader from "@registry/components/react/feedback/loading";
+import Button from "@registry/components/react/forms/button";
+import { Check, Copy } from "lucide-react";
 import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
 const highlightCache = new Map<string, string>();
@@ -54,6 +56,27 @@ function PreviewComponent({
 
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [highlighted, setHighlighted] = useState("");
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+
+  const handleCopy = async () => {
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      return;
+    }
+    setCopied(true);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 1500);
+  };
 
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -105,19 +128,40 @@ function PreviewComponent({
             {finalLabel}
           </span>
           {code && (
-            <div className="tabs tabs-box tabs-sm">
-              <button
-                className={`tab ${tab === "preview" ? "tab-active" : ""}`}
-                onClick={() => setTab("preview")}
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCopy}
+                aria-label={copied ? "Code copied" : "Copy code"}
+                className="gap-1.5 font-normal text-base-content/80"
               >
-                Preview
-              </button>
-              <button
-                className={`tab ${tab === "code" ? "tab-active" : ""}`}
-                onClick={() => setTab("code")}
-              >
-                Code
-              </button>
+                {copied ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  <Copy size={16} aria-hidden="true" />
+                )}
+                <span className={layout === "block" ? "" : "sr-only"}>
+                  {copied ? "Copied" : "Copy"}
+                </span>
+              </Button>
+              <span className="sr-only" aria-live="polite">
+                {copied ? "Code copied to clipboard" : ""}
+              </span>
+              <div className="tabs tabs-box tabs-sm">
+                <button
+                  className={`tab ${tab === "preview" ? "tab-active" : ""}`}
+                  onClick={() => setTab("preview")}
+                >
+                  Preview
+                </button>
+                <button
+                  className={`tab ${tab === "code" ? "tab-active" : ""}`}
+                  onClick={() => setTab("code")}
+                >
+                  Code
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -133,7 +177,11 @@ function PreviewComponent({
               {Component ? (
                 <Suspense
                   fallback={
-                    layout === "block" ? <BlockSkeleton /> : <Loader variant="ring" />
+                    layout === "block" ? (
+                      <BlockSkeleton />
+                    ) : (
+                      <Loader variant="ring" />
+                    )
                   }
                 >
                   <Component />
