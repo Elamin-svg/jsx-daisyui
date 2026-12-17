@@ -19,8 +19,8 @@ export default function BlocksPage() {
         <h1 className="text-4xl font-bold tracking-tight">Blocks</h1>
         <p className="mt-3 text-lg text-pretty text-base-content/70">
           {total} ready-made page sections built from jsx-daisyui components.
-          Pick a category, copy the code, then add the components each block
-          uses with the CLI.
+          Pick a category, then copy the code or add a block and the
+          components it uses with one CLI command.
         </p>
       </header>
 
