@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-17
+
+### Added
+
+- Theme picker on the website: choose any of the 35 daisyUI themes, with a color preview for each
+- Landing page sections for blocks, features and a closing call to action
+
+### Changed
+
+- Landing page hero: centered layout with the daisyUI and React logos in the headline
+- Navbar: links in the middle with icons, an underline for the current page and a hover state; tighter wordmark next to the logo
+
+### Fixed
+
+- Code previews use syntax colors that match the active theme instead of only light or dark
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
@@ -64,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Compatible with daisyUI v5 and Tailwind CSS v4
 - React 18+ support
 
+[2.1.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.2.0...2.1.0
 [1.2.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/v1.0.2...1.1.0
 [1.0.2]: https://github.com/Elamin-svg/jsx-daisyui/compare/v.1.0.1...v1.0.2
