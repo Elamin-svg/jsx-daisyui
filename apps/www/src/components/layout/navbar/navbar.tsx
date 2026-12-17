@@ -5,7 +5,7 @@ import GithubIcon from "@/components/icons/github";
 import Button from "@registry/components/react/forms/button";
 import Divider from "@registry/components/react/layout/divider";
 import { Drawer, useDrawer } from "@registry/components/react/layout/drawer";
-import { Menu, Paperclip } from "lucide-react";
+import { LayoutGrid, Menu, Paperclip } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -57,11 +57,17 @@ export default function Navbar() {
 // desktop only
 function NavDocsLink() {
   return (
-    <div className="hidden md:flex">
+    <div className="hidden md:flex gap-1">
       <Link href="/docs">
         <Button size="sm" variant="ghost" className="text-sm font-normal">
           <Paperclip className="size-3.5 mr-1" />
           Docs
+        </Button>
+      </Link>
+      <Link href="/blocks">
+        <Button size="sm" variant="ghost" className="text-sm font-normal">
+          <LayoutGrid className="size-3.5 mr-1" />
+          Blocks
         </Button>
       </Link>
     </div>
@@ -101,6 +107,15 @@ export function DrawerNavbar() {
           </div>
 
           <ul className="menu pt-3 gap-1 w-full pr-8">
+            <li className="w-full">
+              <Link
+                href="/blocks"
+                onClick={drawer.close}
+                className={`text-base ${isActive("/blocks") ? "bg-primary text-primary-content" : ""}`}
+              >
+                Blocks
+              </Link>
+            </li>
             {docsByGroup.map(({ key, label, items }) => (
               <li key={key}>
                 <span className="menu-title text-xs uppercase tracking-widest text-base-content/40 px-3 pt-3 pb-1">
