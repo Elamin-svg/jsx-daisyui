@@ -21,4 +21,8 @@
     "packages/**/*",
     "scripts/**/*"
   ],
+  "exclude": [
+    "registry/components/solid/**/*",
+    "packages/solid/**/*"
+  ]
 }

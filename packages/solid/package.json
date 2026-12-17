@@ -1,0 +1,23 @@
+{
+  "name": "@jsx-daisyui/solid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "cally": "^0.8.0",
+    "lucide-solid": "^0.475.0",
+    "solid-js": "^1.9.5",
+    "solid-sonner": "^0.3.2",
+    "tailwind-variants": "^3.2.2"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "typescript": "^5.8.2",
+    "vite-plugin-solid": "^2.11.2",
+    "vitest": "^2.1.9"
+  }
+}
