@@ -15,7 +15,7 @@ import Loader from "@registry/components/react/feedback/loading";
 import Button from "@registry/components/react/forms/button";
 import { Check, Copy, Monitor, Smartphone, Tablet } from "lucide-react";
 import { BlockFrame, type BlockViewport } from "@/components/blocks/block-frame";
-import { ThemeMenu } from "@/components/ui/theme-controller";
+import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
 const VIEWPORTS: { value: BlockViewport; label: string; icon: typeof Monitor }[] = [
   { value: "desktop", label: "Desktop", icon: Monitor },
@@ -39,8 +39,10 @@ type Props = {
   label?: string;
   className?: string;
   /**
-   * "block" renders the block in an iframe (see BlockFrame), full width and
-   * without a height cap, with a desktop/tablet/mobile width switch.
+   * "block" renders the block full width without padding or a height cap,
+   * with a desktop/tablet/mobile width switch. Desktop renders inline; the
+   * narrower widths load the block in an iframe (see BlockFrame) so its
+   * breakpoints follow the preview width.
    */
   layout?: "center" | "block";
 };
@@ -61,7 +63,6 @@ function PreviewComponent({
   const isBlock = layout === "block";
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [viewport, setViewport] = useState<BlockViewport>("desktop");
-  const [blockTheme, setBlockTheme] = useState<string | null>(null);
   const [highlighted, setHighlighted] = useState("");
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -141,16 +142,6 @@ function PreviewComponent({
                   ))}
                 </div>
               )}
-              {isBlock && tab === "preview" && (
-                <ThemeMenu
-                  value={blockTheme}
-                  onSelect={setBlockTheme}
-                  label={blockTheme ?? "Theme"}
-                  ariaLabel={`Theme for this block: ${blockTheme ?? "site theme"}`}
-                  inheritLabel="Site theme"
-                  labelClassName="hidden sm:inline"
-                />
-              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -188,8 +179,18 @@ function PreviewComponent({
           )}
         </div>
         <div className="overflow-x-auto">
-          {tab === "preview" && isBlock && name ? (
-            <BlockFrame name={name} title={finalLabel} viewport={viewport} theme={blockTheme} />
+          {tab === "preview" && isBlock && name && viewport !== "desktop" ? (
+            <BlockFrame name={name} title={finalLabel} viewport={viewport} />
+          ) : tab === "preview" && isBlock ? (
+            <div className="min-w-xs bg-base-100">
+              {Component ? (
+                <Suspense fallback={<BlockSkeleton />}>
+                  <Component />
+                </Suspense>
+              ) : (
+                children
+              )}
+            </div>
           ) : tab === "preview" ? (
             <div
               className="p-4 overflow-x-auto min-w-xs min-h-80 max-h-140 h-fit flex flex-wrap items-center justify-center gap-4 bg-base-100"
