@@ -12,9 +12,9 @@ import { BlockThumbnail } from "@/components/blocks/block-thumbnail";
 import { blockCategories } from "@/lib/blocks";
 
 export const metadata: Metadata = {
-  title: "React DaisyUI Components for Tailwind CSS",
+  title: "React daisyUI Components and Blocks for Tailwind CSS",
   description:
-    "Explore jsx-daisyui, an open-source React component library with accessible, customizable daisyUI v5 and Tailwind CSS v4 components. Browse live previews and copy TypeScript-ready UI into your project.",
+    "Explore jsx-daisyui, an open-source React component library with accessible, customizable daisyUI v5 and Tailwind CSS v4 components, plus 66 ready-made page blocks. Copy TypeScript-ready UI into your project.",
   alternates: {
     canonical: "/",
   },
@@ -22,9 +22,9 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "jsx-daisyui",
-    title: "React DaisyUI Components for Tailwind CSS",
+    title: "React daisyUI Components and Blocks for Tailwind CSS",
     description:
-      "An open-source React component library built on daisyUI v5, Tailwind CSS v4, and TypeScript. Browse accessible, customizable components with live previews.",
+      "An open-source React component library built on daisyUI v5, Tailwind CSS v4, and TypeScript. Browse components and 66 ready-made page blocks with live previews.",
   },
 };
 
