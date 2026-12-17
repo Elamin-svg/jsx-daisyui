@@ -5268,4 +5268,402 @@ export function TabsLift() {
   );
 }
 `,
+  "block-login": `"use client";
+
+import { Card } from "@/components/ui/card";
+import Button from "@/components/ui/button";
+import Checkbox from "@/components/ui/checkbox";
+import { Fieldset } from "@/components/ui/fieldset";
+import { Input } from "@/components/ui/input";
+import Divider from "@/components/ui/divider";
+
+export function BlockLogin() {
+  return (
+    <section className="grid w-full place-items-center bg-base-200 px-6 py-16">
+      <Card variant="border" className="w-full max-w-sm border-base-300">
+        <Card.Body className="gap-5">
+          <div>
+            <h2 className="text-2xl font-bold">Welcome back</h2>
+            <p className="mt-1 text-sm text-base-content/70">
+              Sign in to continue to your dashboard.
+            </p>
+          </div>
+
+          <Button variant="outline" block>
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="size-4"
+              aria-hidden="true"
+            >
+              <path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" />
+            </svg>
+            Continue with GitHub
+          </Button>
+
+          <Divider className="my-0 text-xs text-base-content/60">
+            or use your email
+          </Divider>
+
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <Fieldset className="gap-1 py-0">
+              <label htmlFor="login-email" className="label">
+                Email
+              </label>
+              <Input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="you@company.com"
+                className="w-full"
+              />
+            </Fieldset>
+
+            <Fieldset className="gap-1 py-0">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-password" className="label">
+                  Password
+                </label>
+                <a href="#" className="link link-hover text-xs">
+                  Forgot password?
+                </a>
+              </div>
+              <Input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                className="w-full"
+              />
+            </Fieldset>
+
+            <label className="label cursor-pointer gap-2 text-sm">
+              <Checkbox size="sm" name="remember" />
+              Keep me signed in
+            </label>
+
+            <Button type="submit" color="primary" block>
+              Sign in
+            </Button>
+          </form>
+
+          <p className="text-center text-sm text-base-content/70">
+            No account yet?{" "}
+            <a href="#" className="link link-primary">
+              Create one
+            </a>
+          </p>
+        </Card.Body>
+      </Card>
+    </section>
+  );
+}
+`,
+  "block-features": `import type { ReactNode } from "react";
+
+type Feature = {
+  title: string;
+  description: string;
+  icon: ReactNode;
+};
+
+const FEATURES: Feature[] = [
+  {
+    title: "Fast by default",
+    description: "Static rendering and edge caching keep every page quick.",
+    icon: <path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z" />,
+  },
+  {
+    title: "Secure sign-in",
+    description: "Passkeys, magic links and SSO without extra setup.",
+    icon: (
+      <>
+        <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </>
+    ),
+  },
+  {
+    title: "Themeable",
+    description: "Switch between every daisyUI theme with one attribute.",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 3v18" />
+        <path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  {
+    title: "Typed components",
+    description: "Every prop is typed, so mistakes show up in your editor.",
+    icon: <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />,
+  },
+  {
+    title: "Composable",
+    description: "Small parts that fit together into larger layouts.",
+    icon: (
+      <>
+        <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+        <path d="m3 13 9 5 9-5" />
+      </>
+    ),
+  },
+  {
+    title: "Accessible",
+    description: "Keyboard support and sensible ARIA attributes built in.",
+    icon: (
+      <>
+        <circle cx="12" cy="5" r="1.5" />
+        <path d="M5 9h14M12 9v5M9 21l3-7 3 7" />
+      </>
+    ),
+  },
+];
+
+export function BlockFeatures() {
+  return (
+    <section className="w-full bg-base-100 px-6 py-16 sm:py-20">
+      <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-semibold text-primary">Why teams switch</p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Everything you need, nothing you don&apos;t
+          </h2>
+          <p className="mt-4 text-pretty text-base-content/70">
+            A focused set of building blocks that stay out of your way.
+          </p>
+        </div>
+
+        <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <li key={feature.title} className="flex gap-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-field bg-primary/10 text-primary">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-5"
+                  aria-hidden="true"
+                >
+                  {feature.icon}
+                </svg>
+              </span>
+              <div>
+                <h3 className="font-semibold">{feature.title}</h3>
+                <p className="mt-1 text-sm text-pretty text-base-content/70">
+                  {feature.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-hero": `"use client";
+
+import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+const STATS = [
+  { value: "12k+", label: "Teams shipping" },
+  { value: "99.9%", label: "Uptime" },
+  { value: "4.9/5", label: "Average rating" },
+];
+
+export function BlockHero() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-24">
+      <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+        <Badge color="primary" variant="soft" size="sm">
+          New: v2 is out
+        </Badge>
+
+        <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
+          Launch your product in days, not months
+        </h1>
+        <p className="mt-4 max-w-xl text-lg text-pretty text-base-content/70">
+          Everything you need to go from idea to paying customers. Auth,
+          billing and analytics are ready on day one.
+        </p>
+
+        <form
+          className="join mt-8 w-full max-w-md"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <label htmlFor="hero-email" className="sr-only">
+            Email address
+          </label>
+          <Input
+            id="hero-email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@company.com"
+            className="join-item w-full"
+          />
+          <Button type="submit" color="primary" className="join-item">
+            Get early access
+          </Button>
+        </form>
+        <p className="mt-3 text-sm text-base-content/60">
+          Free for 14 days. No credit card required.
+        </p>
+
+        <dl className="mt-12 grid w-full grid-cols-3 gap-4 border-t border-base-300 pt-8">
+          {STATS.map((stat) => (
+            <div key={stat.label} className="flex flex-col gap-1">
+              <dt className="text-sm text-base-content/60">{stat.label}</dt>
+              <dd className="order-first text-2xl font-bold tabular-nums">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+`,
+  "block-pricing": `import Badge from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import Button from "@/components/ui/button";
+
+type Plan = {
+  name: string;
+  price: string;
+  description: string;
+  features: string[];
+  cta: string;
+  featured?: boolean;
+};
+
+const PLANS: Plan[] = [
+  {
+    name: "Starter",
+    price: "$0",
+    description: "For side projects and trying things out.",
+    features: ["1 project", "Community support", "Basic analytics"],
+    cta: "Start for free",
+  },
+  {
+    name: "Pro",
+    price: "$19",
+    description: "For growing products with real users.",
+    features: [
+      "Unlimited projects",
+      "Email support",
+      "Advanced analytics",
+      "Custom domains",
+    ],
+    cta: "Start 14-day trial",
+    featured: true,
+  },
+  {
+    name: "Team",
+    price: "$49",
+    description: "For teams that need control and scale.",
+    features: [
+      "Everything in Pro",
+      "Roles and permissions",
+      "Audit log",
+      "Priority support",
+    ],
+    cta: "Contact sales",
+  },
+];
+
+export function BlockPricing() {
+  return (
+    <section className="w-full bg-base-200 px-6 py-16 sm:py-20">
+      <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+            Simple pricing that grows with you
+          </h2>
+          <p className="mt-4 text-pretty text-base-content/70">
+            Start free. Upgrade when you need more.
+          </p>
+        </div>
+
+        <div className="mt-12 grid items-start gap-6 md:grid-cols-3">
+          {PLANS.map((plan) => (
+            <Card
+              key={plan.name}
+              variant="border"
+              className={
+                plan.featured
+                  ? "border-primary shadow-lg md:-mt-2"
+                  : "border-base-300"
+              }
+            >
+              <Card.Body className="gap-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-semibold">{plan.name}</h3>
+                    {plan.featured && (
+                      <Badge color="primary" size="sm">
+                        Most popular
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm text-base-content/70">
+                    {plan.description}
+                  </p>
+                </div>
+
+                <p className="flex items-baseline gap-1">
+                  <span className="text-4xl font-bold tabular-nums">
+                    {plan.price}
+                  </span>
+                  <span className="text-sm text-base-content/60">/ month</span>
+                </p>
+
+                <ul className="space-y-2 text-sm">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="size-4 shrink-0 text-success"
+                        aria-hidden="true"
+                      >
+                        <path d="m5 12 5 5 9-10" />
+                      </svg>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+
+                <Button
+                  block
+                  color={plan.featured ? "primary" : "default"}
+                  variant={plan.featured ? "default" : "outline"}
+                >
+                  {plan.cta}
+                </Button>
+              </Card.Body>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+`,
 };
