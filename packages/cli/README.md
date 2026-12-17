@@ -24,34 +24,13 @@ npx jsx-daisyui add <component>
 npx jsx-daisyui add button
 ```
 
-## Blocks
+## Existing files
 
-Blocks are ready-made page sections (heroes, navbars, pricing, footers and more) built from jsx-daisyui components.
-
-```bash
-# List all blocks, or the blocks of one category
-npx jsx-daisyui blocks
-npx jsx-daisyui blocks hero
-
-# Add a block
-npx jsx-daisyui add block-hero-overlay
-```
-
-Adding a block:
-
-- installs the components it uses that you don't have yet (existing ones are left as they are),
-- writes the block to `components/blocks/<name>.tsx` (`src/components/blocks` in Next.js projects with a `src` folder),
-- downloads its placeholder images to `public/images/blocks/`, without overwriting files that already exist.
-
-Existing files are kept: adding a component or block that is already there skips it. Pass `--overwrite` to replace it with the registry version:
+Existing files are kept: adding a component that is already there skips it. Pass `--overwrite` to replace it with the registry version:
 
 ```bash
 npx jsx-daisyui add button --overwrite
 ```
-
-Components a block uses are never replaced, even with `--overwrite`.
-
-Blocks import components from `@/components/ui/<name>`, so your project needs the `@/` path alias.
 
 ## How it works
 
