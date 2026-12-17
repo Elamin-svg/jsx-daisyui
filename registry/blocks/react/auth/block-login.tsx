@@ -6,6 +6,7 @@ import Checkbox from "@registry/components/react/forms/checkbox";
 import { Fieldset } from "@registry/components/react/forms/fieldset";
 import { Input } from "@registry/components/react/forms/input";
 import Divider from "@registry/components/react/layout/divider";
+import Link from "@registry/components/react/navigation/link";
 
 export function BlockLogin() {
   return (
@@ -58,9 +59,9 @@ export function BlockLogin() {
                 <label htmlFor="login-password" className="label">
                   Password
                 </label>
-                <a href="#" className="link link-hover text-xs">
+                <Link href="#" variant="hover" className="text-xs">
                   Forgot password?
-                </a>
+                </Link>
               </div>
               <Input
                 id="login-password"
@@ -83,9 +84,9 @@ export function BlockLogin() {
 
           <p className="text-center text-sm text-base-content/70">
             No account yet?{" "}
-            <a href="#" className="link link-primary">
+            <Link href="#" color="primary">
               Create one
-            </a>
+            </Link>
           </p>
         </Card.Body>
       </Card>
