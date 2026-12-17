@@ -4,7 +4,7 @@ import { docsByGroup } from "@/lib/docs";
 import GithubIcon from "@/components/icons/github";
 import Button from "@registry/components/react/forms/button";
 import { Drawer, useDrawer } from "@registry/components/react/layout/drawer";
-import { Menu } from "lucide-react";
+import { LayoutGrid, Menu, Paperclip } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -57,8 +57,8 @@ function HomeLink({ className = "" }: { className?: string }) {
 }
 
 const navLinks = [
-  { href: "/docs", label: "Docs" },
-  { href: "/blocks", label: "Blocks" },
+  { href: "/docs", label: "Docs", icon: Paperclip },
+  { href: "/blocks", label: "Blocks", icon: LayoutGrid },
 ];
 
 // desktop only
@@ -67,19 +67,20 @@ function NavLinks() {
 
   return (
     <nav aria-label="Main" className="hidden md:flex h-full gap-6">
-      {navLinks.map(({ href, label }) => {
+      {navLinks.map(({ href, label, icon: Icon }) => {
         const active = pathname.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`relative flex h-full items-center text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:h-0.5 after:rounded-full after:transition-colors ${
+            className={`relative flex h-full items-center gap-1.5 text-sm transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:h-0.5 after:rounded-full after:transition-colors ${
               active
                 ? "text-base-content after:bg-base-content"
-                : "text-base-content/60 hover:text-base-content after:bg-transparent"
+                : "text-base-content/60 hover:text-base-content after:bg-transparent hover:after:bg-base-content/25"
             }`}
           >
+            <Icon className="size-3.5" aria-hidden />
             {label}
           </Link>
         );
