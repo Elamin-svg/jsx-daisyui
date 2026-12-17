@@ -6,10 +6,12 @@ import Button from "@registry/components/react/forms/button";
 import Divider from "@registry/components/react/layout/divider";
 import { Drawer, useDrawer } from "@registry/components/react/layout/drawer";
 import { Menu, Paperclip } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Search from "../../ui/search";
 import ThemeController from "../../ui/theme-controller";
+import Logo from "../../../../public/logos/jsx-daisyui.png";
 
 export default function Navbar() {
   return (
@@ -21,6 +23,14 @@ export default function Navbar() {
 
         <div className="navbar-center md:navbar-start">
           <Link href="/" className="flex items-center gap-2">
+            <Image
+              src={Logo}
+              alt=""
+              width={24}
+              height={24}
+              priority
+              className="size-6 shrink-0"
+            />
             <span className="text-sm font-bold tracking-widest">
               jsx daisyUI
             </span>
