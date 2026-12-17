@@ -29,10 +29,17 @@ export function componentExists(name: string): boolean {
     return fs.existsSync(path.join(process.cwd(), getComponentDir(), `${name}.tsx`));
 }
 
+const USE_CLIENT = /^\s*(['"])use client\1/;
+
 export function writeComponent(name: string, data: CompApiRes): void {
     const dest = path.join(process.cwd(), getComponentDir(), `${name}.tsx`);
+    // Next.js needs the directive on client components; add it if the source lacks it.
+    const source =
+        data.isClient && hasPackage('next') && !USE_CLIENT.test(data.source)
+            ? `"use client";\n\n${data.source}`
+            : data.source;
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, data.source, 'utf-8');
+    fs.writeFileSync(dest, source, 'utf-8');
 }
 
 export function getBlockFile(name: string): string {

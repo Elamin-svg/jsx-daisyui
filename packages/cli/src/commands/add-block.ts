@@ -10,25 +10,26 @@ function toPascalCase(name: string): string {
 }
 
 /** Adds a block, the components it uses and the images it references. */
-export async function addBlock(name: string): Promise<boolean> {
+export async function addBlock(name: string, { overwrite = false } = {}): Promise<boolean> {
     if (!checkProject()) return false;
 
-    // Never overwrite a block the user may have edited.
-    if (blockExists(name)) {
-        console.error(`⚠️  ${getBlockFile(name)} already exists. Delete or rename it to add ${name} again.`);
+    // Don't replace a block the user may have edited, unless asked to.
+    if (!overwrite && blockExists(name)) {
+        console.error(`⚠️  ${getBlockFile(name)} already exists. Use --overwrite to replace it.`);
         return false;
     }
 
     const block = await fetchBlock(name);
     if (!block) return false;
 
-    // 1. Components the block imports. Existing files are left untouched.
+    // 1. Components the block imports. Installed ones are always kept as they are.
     const missing = block.components.filter((component) => !componentExists(component));
     const present = block.components.length - missing.length;
     if (present > 0) console.log(`↺ ${present} component(s) already installed, skipping.`);
 
+    const seen = new Set<string>();
     for (const component of missing) {
-        const ok = await add(component, { checked: true });
+        const ok = await add(component, { checked: true, seen });
         if (!ok) {
             console.error(`❌ Could not add "${component}", which ${name} needs. The block was not written.`);
             return false;

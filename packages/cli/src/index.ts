@@ -6,7 +6,10 @@ import { listBlocks } from "./commands/blocks.js";
 const USAGE = `Usage:
   jsx-daisyui add <component>     Add a component, e.g. button
   jsx-daisyui add <block>         Add a block and the components it uses, e.g. block-hero-overlay
-  jsx-daisyui blocks [category]   List blocks, e.g. blocks hero`;
+  jsx-daisyui blocks [category]   List blocks, e.g. blocks hero
+
+Options:
+  --overwrite                     Replace a component or block that already exists`;
 
 const NAME = /^[a-z0-9-]+$/;
 
@@ -20,7 +23,17 @@ function parseName(arg: string | undefined, kind: string): string | null {
   return name;
 }
 
-const [command, arg] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const flags = args.filter((arg) => arg.startsWith("--"));
+const [command, arg] = args.filter((arg) => !arg.startsWith("--"));
+
+const unknownFlag = flags.find((flag) => flag !== "--overwrite");
+if (unknownFlag) {
+  console.error(`Unknown option: "${unknownFlag}".`);
+  console.log(USAGE);
+  process.exit(1);
+}
+const overwrite = flags.includes("--overwrite");
 
 if (command === "add") {
   const name = parseName(arg, "component");
@@ -28,7 +41,9 @@ if (command === "add") {
     console.log(USAGE);
     process.exit(1);
   }
-  const ok = name.startsWith("block-") ? await addBlock(name) : await add(name);
+  const ok = name.startsWith("block-")
+    ? await addBlock(name, { overwrite })
+    : await add(name, { overwrite });
   if (!ok) process.exit(1);
 } else if (command === "blocks") {
   const category = parseName(arg, "category") ?? undefined;

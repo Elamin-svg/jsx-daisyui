@@ -1,6 +1,15 @@
 import { fetchComponent } from '../utils/registry.js';
 import { installDependencies } from '../utils/deps.js';
-import { hasPackage, writeComponent, getComponentDir } from '../utils/fs.js';
+import { componentExists, hasPackage, writeComponent, getComponentDir } from '../utils/fs.js';
+
+export type AddOptions = {
+    /** Skip the React project check (the caller already did it). */
+    checked?: boolean;
+    /** Replace the file when the component is already installed. */
+    overwrite?: boolean;
+    /** Components already handled in this run, to stop dependency cycles. */
+    seen?: Set<string>;
+};
 
 /** Checks that the current folder is a React project. Prints why when it isn't. */
 export function checkProject(): boolean {
@@ -17,12 +26,31 @@ export function checkProject(): boolean {
     return true;
 }
 
-/** Adds one component. Returns true when it was written. */
-export async function add(name: string, { checked = false } = {}): Promise<boolean> {
-    if (!checked && !checkProject()) return false;
+/** Adds one component and the jsx-daisyui components it imports. Returns true on success. */
+export async function add(name: string, options: AddOptions = {}): Promise<boolean> {
+    const { overwrite = false, seen = new Set<string>() } = options;
+
+    if (!options.checked && !checkProject()) return false;
+
+    if (seen.has(name)) return true;
+    seen.add(name);
+
+    if (!overwrite && componentExists(name)) {
+        console.log(`↺ ${name} already exists in ${getComponentDir()}. Use --overwrite to replace it.`);
+        return true;
+    }
 
     const data = await fetchComponent(name);
     if (!data) return false;
+
+    // Components this one imports, e.g. theme-controller → swap. Existing ones are kept.
+    for (const dependency of data.registryDependencies ?? []) {
+        const ok = await add(dependency, { checked: true, seen });
+        if (!ok) {
+            console.error(`❌ Could not add "${dependency}", which ${name} needs.`);
+            return false;
+        }
+    }
 
     try {
         installDependencies(data.dependencies);
