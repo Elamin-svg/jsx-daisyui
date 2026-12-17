@@ -1648,4 +1648,28 @@ export const registry = {
       import("@registry/demos/react/navigation/tabs/tabs-lift").then((m) => ({ default: m.TabsLift }))
     ),
   },
+  "block-login": {
+    name: "block-login",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/auth/block-login").then((m) => ({ default: m.BlockLogin }))
+    ),
+  },
+  "block-features": {
+    name: "block-features",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/marketing/block-features").then((m) => ({ default: m.BlockFeatures }))
+    ),
+  },
+  "block-hero": {
+    name: "block-hero",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/marketing/block-hero").then((m) => ({ default: m.BlockHero }))
+    ),
+  },
+  "block-pricing": {
+    name: "block-pricing",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/marketing/block-pricing").then((m) => ({ default: m.BlockPricing }))
+    ),
+  },
 };
