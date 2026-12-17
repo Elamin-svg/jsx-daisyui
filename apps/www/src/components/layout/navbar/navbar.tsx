@@ -116,7 +116,7 @@ export function DrawerNavbar() {
       <Drawer.Side>
         <div className="bg-base-100 min-h-full is-drawer-open:w-64">
           <div className="flex gap-1.5 px-5 py-2 border-b border-base-200">
-            <ThemeController />
+            <ThemeController align="start" />
             <GithubIcon />
           </div>
 
