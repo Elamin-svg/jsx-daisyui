@@ -42,16 +42,18 @@ export default function Navbar() {
 
 function HomeLink({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`items-center gap-2 ${className}`}>
+    <Link href="/" aria-label="jsx daisyUI home" className={`items-center gap-1.5 ${className}`}>
       <Image
         src={Logo}
         alt=""
         width={24}
         height={24}
         priority
-        className="size-6 shrink-0"
+        className="size-7 shrink-0"
       />
-      <span className="text-sm font-bold tracking-widest">jsx daisyUI</span>
+      <span className="text-[17px] leading-none font-semibold tracking-tight">
+        <span className="font-medium text-base-content/50">jsx</span>daisyUI
+      </span>
     </Link>
   );
 }
