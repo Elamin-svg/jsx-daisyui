@@ -28,6 +28,8 @@
   "scripts": {
     "build": "npm run build --workspace=packages/cli",
     "test": "vitest run",
+    "test:solid": "npm run test --workspace=packages/solid",
+    "typecheck:solid": "npm run typecheck --workspace=packages/solid",
     "test:watch": "vitest"
   },
   "workspaces": [
