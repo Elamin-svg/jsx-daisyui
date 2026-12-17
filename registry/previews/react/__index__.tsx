@@ -1648,28 +1648,400 @@ export const registry = {
       import("@registry/demos/react/navigation/tabs/tabs-lift").then((m) => ({ default: m.TabsLift }))
     ),
   },
+  "block-auth-magic": {
+    name: "block-auth-magic",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/auth/block-auth-magic").then((m) => ({ default: m.BlockAuthMagic }))
+    ),
+  },
+  "block-auth-otp": {
+    name: "block-auth-otp",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/auth/block-auth-otp").then((m) => ({ default: m.BlockAuthOtp }))
+    ),
+  },
+  "block-auth-signup": {
+    name: "block-auth-signup",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/auth/block-auth-signup").then((m) => ({ default: m.BlockAuthSignup }))
+    ),
+  },
+  "block-auth-split": {
+    name: "block-auth-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/auth/block-auth-split").then((m) => ({ default: m.BlockAuthSplit }))
+    ),
+  },
   "block-login": {
     name: "block-login",
     component: React.lazy(() =>
       import("@registry/blocks/react/auth/block-login").then((m) => ({ default: m.BlockLogin }))
     ),
   },
+  "block-contact-cards": {
+    name: "block-contact-cards",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/contact/block-contact-cards").then((m) => ({ default: m.BlockContactCards }))
+    ),
+  },
+  "block-contact-faq": {
+    name: "block-contact-faq",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/contact/block-contact-faq").then((m) => ({ default: m.BlockContactFaq }))
+    ),
+  },
+  "block-contact-form": {
+    name: "block-contact-form",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/contact/block-contact-form").then((m) => ({ default: m.BlockContactForm }))
+    ),
+  },
+  "block-contact-locations": {
+    name: "block-contact-locations",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/contact/block-contact-locations").then((m) => ({ default: m.BlockContactLocations }))
+    ),
+  },
+  "block-contact-split": {
+    name: "block-contact-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/contact/block-contact-split").then((m) => ({ default: m.BlockContactSplit }))
+    ),
+  },
+  "block-cta-app": {
+    name: "block-cta-app",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/cta/block-cta-app").then((m) => ({ default: m.BlockCtaApp }))
+    ),
+  },
+  "block-cta-banner": {
+    name: "block-cta-banner",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/cta/block-cta-banner").then((m) => ({ default: m.BlockCtaBanner }))
+    ),
+  },
+  "block-cta-card": {
+    name: "block-cta-card",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/cta/block-cta-card").then((m) => ({ default: m.BlockCtaCard }))
+    ),
+  },
+  "block-cta-newsletter": {
+    name: "block-cta-newsletter",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/cta/block-cta-newsletter").then((m) => ({ default: m.BlockCtaNewsletter }))
+    ),
+  },
+  "block-cta-split": {
+    name: "block-cta-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/cta/block-cta-split").then((m) => ({ default: m.BlockCtaSplit }))
+    ),
+  },
+  "block-faq-accordion": {
+    name: "block-faq-accordion",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/faq/block-faq-accordion").then((m) => ({ default: m.BlockFaqAccordion }))
+    ),
+  },
+  "block-faq-contact": {
+    name: "block-faq-contact",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/faq/block-faq-contact").then((m) => ({ default: m.BlockFaqContact }))
+    ),
+  },
+  "block-faq-grid": {
+    name: "block-faq-grid",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/faq/block-faq-grid").then((m) => ({ default: m.BlockFaqGrid }))
+    ),
+  },
+  "block-faq-icons": {
+    name: "block-faq-icons",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/faq/block-faq-icons").then((m) => ({ default: m.BlockFaqIcons }))
+    ),
+  },
+  "block-faq-split": {
+    name: "block-faq-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/faq/block-faq-split").then((m) => ({ default: m.BlockFaqSplit }))
+    ),
+  },
+  "block-features-bento": {
+    name: "block-features-bento",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/features/block-features-bento").then((m) => ({ default: m.BlockFeaturesBento }))
+    ),
+  },
+  "block-features-cards": {
+    name: "block-features-cards",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/features/block-features-cards").then((m) => ({ default: m.BlockFeaturesCards }))
+    ),
+  },
+  "block-features-list": {
+    name: "block-features-list",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/features/block-features-list").then((m) => ({ default: m.BlockFeaturesList }))
+    ),
+  },
+  "block-features-split": {
+    name: "block-features-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/features/block-features-split").then((m) => ({ default: m.BlockFeaturesSplit }))
+    ),
+  },
   "block-features": {
     name: "block-features",
     component: React.lazy(() =>
-      import("@registry/blocks/react/marketing/block-features").then((m) => ({ default: m.BlockFeatures }))
+      import("@registry/blocks/react/features/block-features").then((m) => ({ default: m.BlockFeatures }))
+    ),
+  },
+  "block-footer-centered": {
+    name: "block-footer-centered",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/footer/block-footer-centered").then((m) => ({ default: m.BlockFooterCentered }))
+    ),
+  },
+  "block-footer-columns": {
+    name: "block-footer-columns",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/footer/block-footer-columns").then((m) => ({ default: m.BlockFooterColumns }))
+    ),
+  },
+  "block-footer-contact": {
+    name: "block-footer-contact",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/footer/block-footer-contact").then((m) => ({ default: m.BlockFooterContact }))
+    ),
+  },
+  "block-footer-newsletter": {
+    name: "block-footer-newsletter",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/footer/block-footer-newsletter").then((m) => ({ default: m.BlockFooterNewsletter }))
+    ),
+  },
+  "block-footer-wordmark": {
+    name: "block-footer-wordmark",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/footer/block-footer-wordmark").then((m) => ({ default: m.BlockFooterWordmark }))
+    ),
+  },
+  "block-hero-collage": {
+    name: "block-hero-collage",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/hero/block-hero-collage").then((m) => ({ default: m.BlockHeroCollage }))
+    ),
+  },
+  "block-hero-newsletter": {
+    name: "block-hero-newsletter",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/hero/block-hero-newsletter").then((m) => ({ default: m.BlockHeroNewsletter }))
+    ),
+  },
+  "block-hero-overlap": {
+    name: "block-hero-overlap",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/hero/block-hero-overlap").then((m) => ({ default: m.BlockHeroOverlap }))
+    ),
+  },
+  "block-hero-overlay": {
+    name: "block-hero-overlay",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/hero/block-hero-overlay").then((m) => ({ default: m.BlockHeroOverlay }))
+    ),
+  },
+  "block-hero-showcase": {
+    name: "block-hero-showcase",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/hero/block-hero-showcase").then((m) => ({ default: m.BlockHeroShowcase }))
     ),
   },
   "block-hero": {
     name: "block-hero",
     component: React.lazy(() =>
-      import("@registry/blocks/react/marketing/block-hero").then((m) => ({ default: m.BlockHero }))
+      import("@registry/blocks/react/hero/block-hero").then((m) => ({ default: m.BlockHero }))
+    ),
+  },
+  "block-logos-grid": {
+    name: "block-logos-grid",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/logos/block-logos-grid").then((m) => ({ default: m.BlockLogosGrid }))
+    ),
+  },
+  "block-logos-marquee": {
+    name: "block-logos-marquee",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/logos/block-logos-marquee").then((m) => ({ default: m.BlockLogosMarquee }))
+    ),
+  },
+  "block-logos-results": {
+    name: "block-logos-results",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/logos/block-logos-results").then((m) => ({ default: m.BlockLogosResults }))
+    ),
+  },
+  "block-logos-row": {
+    name: "block-logos-row",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/logos/block-logos-row").then((m) => ({ default: m.BlockLogosRow }))
+    ),
+  },
+  "block-logos-split": {
+    name: "block-logos-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/logos/block-logos-split").then((m) => ({ default: m.BlockLogosSplit }))
+    ),
+  },
+  "block-navbar-centered": {
+    name: "block-navbar-centered",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/navbar/block-navbar-centered").then((m) => ({ default: m.BlockNavbarCentered }))
+    ),
+  },
+  "block-navbar-hamburger": {
+    name: "block-navbar-hamburger",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/navbar/block-navbar-hamburger").then((m) => ({ default: m.BlockNavbarHamburger }))
+    ),
+  },
+  "block-navbar-mega": {
+    name: "block-navbar-mega",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/navbar/block-navbar-mega").then((m) => ({ default: m.BlockNavbarMega }))
+    ),
+  },
+  "block-navbar-simple": {
+    name: "block-navbar-simple",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/navbar/block-navbar-simple").then((m) => ({ default: m.BlockNavbarSimple }))
+    ),
+  },
+  "block-navbar-split": {
+    name: "block-navbar-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/navbar/block-navbar-split").then((m) => ({ default: m.BlockNavbarSplit }))
+    ),
+  },
+  "block-pricing-comparison": {
+    name: "block-pricing-comparison",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/pricing/block-pricing-comparison").then((m) => ({ default: m.BlockPricingComparison }))
+    ),
+  },
+  "block-pricing-single": {
+    name: "block-pricing-single",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/pricing/block-pricing-single").then((m) => ({ default: m.BlockPricingSingle }))
+    ),
+  },
+  "block-pricing-toggle": {
+    name: "block-pricing-toggle",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/pricing/block-pricing-toggle").then((m) => ({ default: m.BlockPricingToggle }))
+    ),
+  },
+  "block-pricing-two": {
+    name: "block-pricing-two",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/pricing/block-pricing-two").then((m) => ({ default: m.BlockPricingTwo }))
     ),
   },
   "block-pricing": {
     name: "block-pricing",
     component: React.lazy(() =>
-      import("@registry/blocks/react/marketing/block-pricing").then((m) => ({ default: m.BlockPricing }))
+      import("@registry/blocks/react/pricing/block-pricing").then((m) => ({ default: m.BlockPricing }))
+    ),
+  },
+  "block-stats-cards": {
+    name: "block-stats-cards",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/stats/block-stats-cards").then((m) => ({ default: m.BlockStatsCards }))
+    ),
+  },
+  "block-stats-image": {
+    name: "block-stats-image",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/stats/block-stats-image").then((m) => ({ default: m.BlockStatsImage }))
+    ),
+  },
+  "block-stats-progress": {
+    name: "block-stats-progress",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/stats/block-stats-progress").then((m) => ({ default: m.BlockStatsProgress }))
+    ),
+  },
+  "block-stats-row": {
+    name: "block-stats-row",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/stats/block-stats-row").then((m) => ({ default: m.BlockStatsRow }))
+    ),
+  },
+  "block-stats-split": {
+    name: "block-stats-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/stats/block-stats-split").then((m) => ({ default: m.BlockStatsSplit }))
+    ),
+  },
+  "block-team-avatars": {
+    name: "block-team-avatars",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/team/block-team-avatars").then((m) => ({ default: m.BlockTeamAvatars }))
+    ),
+  },
+  "block-team-cards": {
+    name: "block-team-cards",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/team/block-team-cards").then((m) => ({ default: m.BlockTeamCards }))
+    ),
+  },
+  "block-team-founders": {
+    name: "block-team-founders",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/team/block-team-founders").then((m) => ({ default: m.BlockTeamFounders }))
+    ),
+  },
+  "block-team-grid": {
+    name: "block-team-grid",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/team/block-team-grid").then((m) => ({ default: m.BlockTeamGrid }))
+    ),
+  },
+  "block-team-list": {
+    name: "block-team-list",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/team/block-team-list").then((m) => ({ default: m.BlockTeamList }))
+    ),
+  },
+  "block-testimonials-carousel": {
+    name: "block-testimonials-carousel",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/testimonials/block-testimonials-carousel").then((m) => ({ default: m.BlockTestimonialsCarousel }))
+    ),
+  },
+  "block-testimonials-grid": {
+    name: "block-testimonials-grid",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/testimonials/block-testimonials-grid").then((m) => ({ default: m.BlockTestimonialsGrid }))
+    ),
+  },
+  "block-testimonials-masonry": {
+    name: "block-testimonials-masonry",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/testimonials/block-testimonials-masonry").then((m) => ({ default: m.BlockTestimonialsMasonry }))
+    ),
+  },
+  "block-testimonials-quote": {
+    name: "block-testimonials-quote",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/testimonials/block-testimonials-quote").then((m) => ({ default: m.BlockTestimonialsQuote }))
+    ),
+  },
+  "block-testimonials-split": {
+    name: "block-testimonials-split",
+    component: React.lazy(() =>
+      import("@registry/blocks/react/testimonials/block-testimonials-split").then((m) => ({ default: m.BlockTestimonialsSplit }))
     ),
   },
 };
