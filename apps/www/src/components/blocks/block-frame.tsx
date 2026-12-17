@@ -20,12 +20,25 @@ export function BlockFrame({
   name,
   title,
   viewport = "desktop",
+  theme = null,
 }: {
   name: string;
   title: string;
   viewport?: BlockViewport;
+  /** Theme for this block only; null follows the site theme. */
+  theme?: string | null;
 }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+
+  const applyTheme = () => {
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return;
+    const next =
+      themeRef.current ?? document.documentElement.getAttribute("data-theme") ?? "dark";
+    doc.documentElement.setAttribute("data-theme", next);
+  };
   const observerRef = useRef<ResizeObserver | null>(null);
   const [height, setHeight] = useState<number | null>(null);
 
@@ -35,6 +48,8 @@ export function BlockFrame({
     const root = doc?.getElementById("block-root");
     const win = iframe?.contentWindow as (Window & typeof globalThis) | null;
     if (!root || !win) return false;
+
+    applyTheme();
 
     observerRef.current?.disconnect();
     observerRef.current = new win.ResizeObserver(() => {
@@ -53,6 +68,16 @@ export function BlockFrame({
     };
     attempt();
   };
+
+  // Apply a newly chosen block theme.
+  useEffect(applyTheme, [theme]);
+
+  // Follow site theme changes while the block has no theme of its own.
+  useEffect(() => {
+    const observer = new MutationObserver(() => applyTheme());
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     // The iframe may have loaded before React attached onLoad.
