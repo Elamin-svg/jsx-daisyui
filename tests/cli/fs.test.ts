@@ -111,4 +111,17 @@ describe("writeComponent", () => {
     const written = mockWriteFileSync.mock.calls[0][1] as string;
     expect(written).not.toContain('"use client"');
   });
+
+  it('does not duplicate an existing "use client" directive', () => {
+    mockPackageJson({ next: "^14.0.0" });
+
+    writeComponent("toggle", {
+      source: '"use client";\n\nexport default Toggle',
+      dependencies: [],
+      isClient: true,
+    });
+
+    const written = mockWriteFileSync.mock.calls[0][1] as string;
+    expect(written.match(/use client/g)).toHaveLength(1);
+  });
 });
