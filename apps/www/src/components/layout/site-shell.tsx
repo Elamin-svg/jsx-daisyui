@@ -1,0 +1,30 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+
+/**
+ * Wraps pages in the navbar and footer. Block previews under /preview/ are
+ * loaded in an iframe and render on their own, without the site chrome.
+ */
+export function SiteShell({
+  navbar,
+  footer,
+  children,
+}: {
+  navbar: ReactNode;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/preview/")) return <>{children}</>;
+
+  return (
+    <>
+      {navbar}
+      <div className="pt-16">{children}</div>
+      {footer}
+    </>
+  );
+}
