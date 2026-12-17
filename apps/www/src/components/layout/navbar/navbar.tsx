@@ -111,7 +111,7 @@ export function DrawerNavbar() {
               <Link
                 href="/blocks"
                 onClick={drawer.close}
-                className={`text-base ${isActive("/blocks") ? "bg-primary text-primary-content" : ""}`}
+                className={`text-base ${pathname.startsWith("/blocks") ? "bg-primary text-primary-content" : ""}`}
               >
                 Blocks
               </Link>
