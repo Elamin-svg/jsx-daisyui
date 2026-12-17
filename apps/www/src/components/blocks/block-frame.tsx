@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
 export type BlockViewport = "desktop" | "tablet" | "mobile";
@@ -11,10 +11,23 @@ export const VIEWPORT_WIDTHS: Record<BlockViewport, string> = {
   mobile: "375px",
 };
 
+/** Messages between BlockFrame and the block inside its iframe. */
+export const BLOCK_FRAME_MESSAGE = {
+  ready: "block-frame:ready",
+  size: "block-frame:size",
+  theme: "block-frame:theme",
+} as const;
+
+export type BlockFrameMessage =
+  | { type: typeof BLOCK_FRAME_MESSAGE.ready }
+  | { type: typeof BLOCK_FRAME_MESSAGE.size; height: number }
+  | { type: typeof BLOCK_FRAME_MESSAGE.theme; theme: string };
+
 /**
  * Shows a block in an iframe sized to the chosen viewport. Inside the iframe
  * the block's sm:/md:/lg: breakpoints react to the preview width, the same
- * way they would on a real device. The iframe grows to fit the block.
+ * way they would on a real device. The iframe grows to fit the block, and it
+ * uses the block's own theme or, without one, the site theme.
  */
 export function BlockFrame({
   name,
@@ -31,60 +44,38 @@ export function BlockFrame({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const themeRef = useRef(theme);
   themeRef.current = theme;
-
-  const applyTheme = () => {
-    const doc = iframeRef.current?.contentDocument;
-    if (!doc) return;
-    const next =
-      themeRef.current ?? document.documentElement.getAttribute("data-theme") ?? "dark";
-    doc.documentElement.setAttribute("data-theme", next);
-  };
-  const observerRef = useRef<ResizeObserver | null>(null);
   const [height, setHeight] = useState<number | null>(null);
 
-  const measure = () => {
-    const iframe = iframeRef.current;
-    const doc = iframe?.contentDocument;
-    const root = doc?.getElementById("block-root");
-    const win = iframe?.contentWindow as (Window & typeof globalThis) | null;
-    if (!root || !win) return false;
+  const sendTheme = useCallback(() => {
+    const target = iframeRef.current?.contentWindow;
+    if (!target) return;
+    const next =
+      themeRef.current ?? document.documentElement.getAttribute("data-theme") ?? "dark";
+    const message: BlockFrameMessage = { type: BLOCK_FRAME_MESSAGE.theme, theme: next };
+    target.postMessage(message, window.location.origin);
+  }, []);
 
-    applyTheme();
-
-    observerRef.current?.disconnect();
-    observerRef.current = new win.ResizeObserver(() => {
-      setHeight(Math.ceil(root.getBoundingClientRect().height));
-    });
-    observerRef.current.observe(root);
-    return true;
-  };
-
-  const handleLoad = () => {
-    // The block hydrates after the load event; retry until its root exists.
-    let tries = 0;
-    const attempt = () => {
-      if (measure() || tries++ > 50) return;
-      setTimeout(attempt, 100);
-    };
-    attempt();
-  };
-
-  // Apply a newly chosen block theme.
-  useEffect(applyTheme, [theme]);
-
-  // Follow site theme changes while the block has no theme of its own.
+  // Messages from the block: "ready" asks for the theme, "size" reports height.
   useEffect(() => {
-    const observer = new MutationObserver(() => applyTheme());
+    const onMessage = (event: MessageEvent<BlockFrameMessage>) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type === BLOCK_FRAME_MESSAGE.ready) sendTheme();
+      if (event.data?.type === BLOCK_FRAME_MESSAGE.size) setHeight(event.data.height);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [sendTheme]);
+
+  // A newly chosen block theme.
+  useEffect(sendTheme, [theme, sendTheme]);
+
+  // Site theme changes, while the block has no theme of its own.
+  useEffect(() => {
+    const observer = new MutationObserver(sendTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    // The iframe may have loaded before React attached onLoad.
-    if (iframeRef.current?.contentDocument?.readyState === "complete") handleLoad();
-    return () => observerRef.current?.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sendTheme]);
 
   return (
     <div className="relative flex justify-center bg-base-200">
@@ -98,7 +89,6 @@ export function BlockFrame({
         src={`/preview/${name}`}
         title={`${title} preview`}
         loading="lazy"
-        onLoad={handleLoad}
         className="block max-w-full bg-base-100 transition-[width] duration-300 ease-out motion-reduce:transition-none"
         style={{
           width: VIEWPORT_WIDTHS[viewport],
