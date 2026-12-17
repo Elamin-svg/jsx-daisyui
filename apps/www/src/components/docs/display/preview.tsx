@@ -11,6 +11,7 @@ import {
 import { codeToHtml } from "shiki";
 import { registry } from "@registry/previews/react/__index__";
 import Loader from "@registry/components/react/feedback/loading";
+import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
 const highlightCache = new Map<string, string>();
 
@@ -130,7 +131,11 @@ function PreviewComponent({
               }
             >
               {Component ? (
-                <Suspense fallback={<Loader variant="ring" />}>
+                <Suspense
+                  fallback={
+                    layout === "block" ? <BlockSkeleton /> : <Loader variant="ring" />
+                  }
+                >
                   <Component />
                 </Suspense>
               ) : (
