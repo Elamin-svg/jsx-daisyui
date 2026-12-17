@@ -175,6 +175,27 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Final CTA */}
+      <section className="border-t border-base-300 md:px-4">
+        <div className={`${section} flex flex-col items-center py-16 text-center md:py-24`}>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+            Your next page is a few commands away
+          </h2>
+          <p className="mt-3 text-lg text-base-content/70">Free and open source under the MIT license.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/docs/introduction">
+              <Button size="lg" color="primary">
+                Add your first component <ArrowRight className="size-4" />
+              </Button>
+            </Link>
+            <Link href="/blocks">
+              <Button size="lg" variant="ghost">
+                Browse blocks
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
