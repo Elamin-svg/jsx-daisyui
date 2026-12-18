@@ -23,11 +23,12 @@ export function SiteShell({
 
   return (
     <>
-      {navbar}
-      <div className="pt-16">
+      {/* Notice and navbar stay pinned together; content flows below them. */}
+      <div className="sticky top-0 z-10">
         <SolidCliNotice />
-        {children}
+        {navbar}
       </div>
+      {children}
       {footer}
     </>
   );
