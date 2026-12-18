@@ -1,6 +1,6 @@
 # jsx-daisyui
 
-Free daisyUI components for React and SolidJS, built with daisyUI v5, Tailwind CSS v4 and TypeScript. Add a component with one command, or paste ready-made React page blocks.
+Free daisyUI components for React and SolidJS, built with daisyUI v5, Tailwind CSS v4 and TypeScript. Add a component with one command, or paste ready-made page blocks for React and SolidJS.
 
 > **jsx-daisyui** is not affiliated with or endorsed by daisyUI. It is an independent library built on top of the daisyUI v5 design system.
 
