@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { SolidCliNotice } from "./notice/solid-cli-notice";
 
 /**
  * Wraps pages in the navbar and footer. Block previews under /preview/ are
@@ -23,7 +24,10 @@ export function SiteShell({
   return (
     <>
       {navbar}
-      <div className="pt-16">{children}</div>
+      <div className="pt-16">
+        <SolidCliNotice />
+        {children}
+      </div>
       {footer}
     </>
   );
