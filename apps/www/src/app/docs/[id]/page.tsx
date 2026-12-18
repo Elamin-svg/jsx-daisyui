@@ -14,10 +14,32 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getRegistryComponent } from "@/server/get-registry-comp";
 import { makeComponents } from "@/components/docs";
+import type { Metadata } from "next";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const doc = docs.find((d) => d.slug === `/docs/${id}`);
+  if (!doc) return {};
+
+  const isGuide = doc.group === "get-started";
+  const title = isGuide
+    ? `${doc.title}: daisyUI Components for React`
+    : `React ${doc.title} Component for daisyUI`;
+  const description = isGuide
+    ? doc.description
+    : `${doc.description} A typed daisyUI ${doc.title.toLowerCase()} component for React and Tailwind CSS that you copy into your project.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: doc.slug },
+    openGraph: { url: doc.slug, title, description },
+  };
+}
 
 export default async function DocPage({ params }: Props) {
   const { id } = await params;
