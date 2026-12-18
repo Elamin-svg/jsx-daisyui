@@ -5,3 +5,5 @@ export type CompApiRes = {
     registryDependencies?: string[];
     isClient: boolean;
 };
+
+export type Framework = "react" | "solid";

@@ -1,10 +1,11 @@
 {
   "name": "jsx-daisyui",
   "version": "2.2.0",
-  "description": "A CLI tool to add jsx-daisyui components directly into your React project.",
+  "description": "A CLI tool to add jsx-daisyui components directly into your React or SolidJS project.",
   "keywords": [
     "daisyui",
     "react",
+    "solidjs",
     "components",
     "cli",
     "tailwind",
@@ -46,10 +47,14 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "solid-js": ">=1.8"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "solid-js": {
       "optional": true
     }
   },

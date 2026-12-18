@@ -1,37 +1,44 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { CompApiRes } from '../types.js';
+import type { CompApiRes, Framework } from '../types.js';
 
-export function hasPackage(name: string): boolean {
-    const pkg = JSON.parse(
-        fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf-8')
-    ) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+import { getAliasRoot, hasPackage } from './project.js';
 
-    return !!(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
-}
+export { hasPackage };
 
-/** "src/components" in a Next.js project with a src folder, otherwise "components". */
-function getComponentsRoot(): string {
+/**
+ * Where components go:
+ * - next to the folder the "@/*" or "~/*" import alias points at, so
+ *   `@/components/ui/button` resolves (Next.js, Vite, SolidStart, Remix, ...);
+ * - without an alias, "src/components" in a Next.js, SolidJS or Astro project
+ *   with a src folder, otherwise "components".
+ */
+function getComponentsRoot(framework: Framework): string {
+    const aliasRoot = getAliasRoot();
+    if (aliasRoot !== null) return aliasRoot ? `${aliasRoot}/components` : 'components';
+
     const hasSrc = fs.existsSync(path.join(process.cwd(), 'src'));
-    if (hasPackage('next') && hasSrc) return 'src/components';
+    if (hasSrc && (framework === 'solid' || hasPackage('next') || hasPackage('astro'))) {
+        return 'src/components';
+    }
     return 'components';
 }
 
-export function getComponentDir(): string {
-    return `${getComponentsRoot()}/ui`;
+export function getComponentDir(framework: Framework = 'react'): string {
+    return `${getComponentsRoot(framework)}/ui`;
 }
 
-export function componentExists(name: string): boolean {
-    return fs.existsSync(path.join(process.cwd(), getComponentDir(), `${name}.tsx`));
+export function componentExists(name: string, framework: Framework = 'react'): boolean {
+    return fs.existsSync(path.join(process.cwd(), getComponentDir(framework), `${name}.tsx`));
 }
 
 const USE_CLIENT = /^\s*(['"])use client\1/;
 
-export function writeComponent(name: string, data: CompApiRes): void {
-    const dest = path.join(process.cwd(), getComponentDir(), `${name}.tsx`);
+export function writeComponent(name: string, data: CompApiRes, framework: Framework = 'react'): void {
+    const dest = path.join(process.cwd(), getComponentDir(framework), `${name}.tsx`);
     // Next.js needs the directive on client components; add it if the source lacks it.
     const source =
-        data.isClient && hasPackage('next') && !USE_CLIENT.test(data.source)
+        framework === 'react' && data.isClient && hasPackage('next') && !USE_CLIENT.test(data.source)
             ? `"use client";\n\n${data.source}`
             : data.source;
     fs.mkdirSync(path.dirname(dest), { recursive: true });
