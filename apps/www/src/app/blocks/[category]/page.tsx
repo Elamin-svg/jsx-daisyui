@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: slug } = await params;
   const category = getBlockCategory(slug);
   if (!category) return {};
-  const title = `daisyUI ${category.keyword} blocks for React`;
-  const description = `${category.blocks.length} free daisyUI ${category.keyword} blocks for React and Tailwind CSS. ${category.description} Preview them live and copy the code.`;
+  const title = `daisyUI ${category.keyword} blocks for React and SolidJS`;
+  const description = `${category.blocks.length} free daisyUI ${category.keyword} blocks for React and SolidJS, built with Tailwind CSS. ${category.description} Preview them live and copy the code.`;
   return {
     title,
     description,
@@ -48,7 +48,7 @@ export default async function BlockCategoryPage({ params }: Props) {
           daisyUI {category.keyword} blocks
         </h1>
         <p className="mt-3 text-lg text-pretty text-base-content/70">
-          {category.description} {category.blocks.length} free React blocks,
+          {category.description} {category.blocks.length} free blocks for React and SolidJS,
           built with daisyUI 5 and Tailwind CSS 4. Preview each one, copy the
           code and install the components it uses.
         </p>
