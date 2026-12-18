@@ -1,9 +1,13 @@
 import { fetchComponent } from '../utils/registry.js';
 import { installDependencies } from '../utils/deps.js';
-import { componentExists, hasPackage, writeComponent, getComponentDir } from '../utils/fs.js';
+import { componentExists, writeComponent, getComponentDir } from '../utils/fs.js';
+import { detectFrameworks, FRAMEWORK_MARKERS } from '../utils/project.js';
+import type { Framework } from '../types.js';
 
 export type AddOptions = {
-    /** Skip the React project check (the caller already did it). */
+    /** The framework to add the component for. Detected from package.json when left out. */
+    framework?: Framework;
+    /** Skip the project check (the caller already did it); needs `framework`. */
     checked?: boolean;
     /** Replace the file when the component is already installed. */
     overwrite?: boolean;
@@ -11,41 +15,62 @@ export type AddOptions = {
     seen?: Set<string>;
 };
 
-/** Checks that the current folder is a React project. Prints why when it isn't. */
-export function checkProject(): boolean {
-    if (hasPackage('solid-js')) {
-        console.error('⚠️  SolidJS detected – only React is supported currently.');
-        return false;
+const FRAMEWORK_LABEL: Record<Framework, string> = { react: 'React', solid: 'SolidJS' };
+
+/**
+ * Finds the framework of the current project from package.json (see
+ * FRAMEWORK_MARKERS). With `requested`, checks that framework is used instead.
+ * When a project uses both (e.g. Astro with both integrations), asks for --framework.
+ * Prints why and returns null when there is no usable framework.
+ */
+export function checkProject(requested?: Framework): Framework | null {
+    const found = detectFrameworks();
+
+    if (requested) {
+        if (found.includes(requested)) return requested;
+        console.error(
+            `❌ No ${FRAMEWORK_LABEL[requested]} installation found (none of ${FRAMEWORK_MARKERS[requested].join(', ')} is in package.json).`,
+        );
+        return null;
     }
 
-    if (!hasPackage('react')) {
-        console.error('❌ No React installation found. Please set up a React project first.');
-        return false;
+    if (found.length === 1) return found[0];
+
+    if (found.length > 1) {
+        console.error(
+            '❌ This project uses both React and SolidJS. Choose one with --framework=react or --framework=solid.',
+        );
+        return null;
     }
 
-    return true;
+    console.error('❌ No React or SolidJS installation found. Please set up a React or SolidJS project first.');
+    return null;
 }
 
 /** Adds one component and the jsx-daisyui components it imports. Returns true on success. */
 export async function add(name: string, options: AddOptions = {}): Promise<boolean> {
     const { overwrite = false, seen = new Set<string>() } = options;
 
-    if (!options.checked && !checkProject()) return false;
+    const framework =
+        options.checked && options.framework ? options.framework : checkProject(options.framework);
+    if (!framework) return false;
 
     if (seen.has(name)) return true;
     seen.add(name);
 
-    if (!overwrite && componentExists(name)) {
-        console.log(`↺ ${name} already exists in ${getComponentDir()}. Use --overwrite to replace it.`);
+    const dir = getComponentDir(framework);
+
+    if (!overwrite && componentExists(name, framework)) {
+        console.log(`↺ ${name} already exists in ${dir}. Use --overwrite to replace it.`);
         return true;
     }
 
-    const data = await fetchComponent(name);
+    const data = await fetchComponent(name, framework);
     if (!data) return false;
 
     // Components this one imports, e.g. theme-controller → swap. Existing ones are kept.
     for (const dependency of data.registryDependencies ?? []) {
-        const ok = await add(dependency, { checked: true, seen });
+        const ok = await add(dependency, { framework, checked: true, seen });
         if (!ok) {
             console.error(`❌ Could not add "${dependency}", which ${name} needs.`);
             return false;
@@ -60,12 +85,12 @@ export async function add(name: string, options: AddOptions = {}): Promise<boole
     }
 
     try {
-        writeComponent(name, data);
+        writeComponent(name, data, framework);
     } catch (err) {
         console.error(`❌ Failed to write component: ${err instanceof Error ? err.message : err}`);
         return false;
     }
 
-    console.log(`✅ ${name} → ${getComponentDir()}/${name}.tsx`);
+    console.log(`✅ ${name} (${FRAMEWORK_LABEL[framework]}) → ${dir}/${name}.tsx`);
     return true;
 }

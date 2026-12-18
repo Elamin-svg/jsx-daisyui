@@ -1,4 +1,4 @@
-import type { CompApiRes } from "../types.js";
+import type { CompApiRes, Framework } from "../types.js";
 
 export function getRegistryUrl(): string {
   return process.env.JSX_DAISYUI_REGISTRY_URL ?? "https://jsx-daisyui.com/api/registry";
@@ -33,8 +33,13 @@ function isComponent(data: unknown): data is CompApiRes {
   );
 }
 
-export async function fetchComponent(name: string): Promise<CompApiRes | null> {
-  const data = await fetchJson(`${getRegistryUrl()}/${name}`, `component "${name}"`);
+export async function fetchComponent(
+  name: string,
+  framework: Framework = "react",
+): Promise<CompApiRes | null> {
+  // React is the registry's default, so React requests keep the plain URL.
+  const query = framework === "solid" ? "?framework=solid" : "";
+  const data = await fetchJson(`${getRegistryUrl()}/${name}${query}`, `component "${name}"`);
   if (data === null) return null;
   if (!isComponent(data)) {
     console.error(`❌ Registry returned an unexpected response for "${name}".`);
