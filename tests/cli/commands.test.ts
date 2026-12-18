@@ -8,6 +8,19 @@ vi.mock("../../packages/cli/src/utils/fs.js", () => ({
   writeComponent: vi.fn(),
   getComponentDir: vi.fn(() => "components/ui"),
 }));
+// Framework detection uses the real package markers on top of the mocked hasPackage.
+vi.mock("../../packages/cli/src/utils/project.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../packages/cli/src/utils/project.js")>();
+  const fsUtils = await import("../../packages/cli/src/utils/fs.js");
+  return {
+    ...actual,
+    detectFrameworks: vi.fn(() =>
+      (["solid", "react"] as const).filter((framework) =>
+        actual.FRAMEWORK_MARKERS[framework].some((pkg) => fsUtils.hasPackage(pkg)),
+      ),
+    ),
+  };
+});
 
 import { fetchComponent } from "../../packages/cli/src/utils/registry.js";
 import { installDependencies } from "../../packages/cli/src/utils/deps.js";
@@ -32,23 +45,69 @@ afterEach(() => {
 });
 
 describe("add command", () => {
-  it("exits early when react is not installed", async () => {
+  it("exits early when neither React nor SolidJS is installed", async () => {
     mockHasPackage.mockReturnValue(false);
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await add("button");
 
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining("No React"));
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("No React or SolidJS"));
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("exits early when solid-js is detected", async () => {
-    mockHasPackage.mockImplementation((dep) => dep === "solid-js");
+  it.each([
+    ["solid-js (Solid + Vite)", ["solid-js", "vite-plugin-solid"]],
+    ["SolidStart", ["solid-js", "@solidjs/start"]],
+    ["Astro with the Solid integration", ["astro", "@astrojs/solid-js"]],
+  ])("adds the SolidJS version in a %s project", async (_, packages) => {
+    mockHasPackage.mockImplementation((dep) => packages.includes(dep));
+    mockFetch.mockResolvedValue(validComponent);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("button")).toBe(true);
+    expect(mockFetch).toHaveBeenCalledWith("button", "solid");
+    expect(mockWrite).toHaveBeenCalledWith("button", validComponent, "solid");
+  });
+
+  it.each([
+    ["Next.js", ["next", "react"]],
+    ["React + Vite", ["react", "@vitejs/plugin-react"]],
+    ["React Router", ["react", "@react-router/dev"]],
+    ["Astro with the React integration", ["astro", "@astrojs/react"]],
+  ])("adds the React version in a %s project", async (_, packages) => {
+    mockHasPackage.mockImplementation((dep) => packages.includes(dep));
+    mockFetch.mockResolvedValue(validComponent);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("button")).toBe(true);
+    expect(mockFetch).toHaveBeenCalledWith("button", "react");
+    expect(mockWrite).toHaveBeenCalledWith("button", validComponent, "react");
+  });
+
+  it("asks for --framework when a project uses both", async () => {
+    mockHasPackage.mockImplementation((dep) => ["react", "solid-js"].includes(dep));
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await add("button");
+    expect(await add("button")).toBe(false);
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("--framework"));
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
 
-    expect(spy).toHaveBeenCalledWith(expect.stringContaining("SolidJS"));
+  it("uses the framework passed with --framework", async () => {
+    mockHasPackage.mockImplementation((dep) => ["react", "solid-js"].includes(dep));
+    mockFetch.mockResolvedValue(validComponent);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(await add("button", { framework: "solid" })).toBe(true);
+    expect(mockFetch).toHaveBeenCalledWith("button", "solid");
+  });
+
+  it("refuses a --framework the project does not use", async () => {
+    mockHasPackage.mockImplementation((dep) => dep === "react");
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(await add("button", { framework: "solid" })).toBe(false);
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("No SolidJS installation"));
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -69,7 +128,7 @@ describe("add command", () => {
     await add("button");
 
     expect(mockInstall).toHaveBeenCalledWith(validComponent.dependencies);
-    expect(mockWrite).toHaveBeenCalledWith("button", validComponent);
+    expect(mockWrite).toHaveBeenCalledWith("button", validComponent, "react");
   });
 
   it("logs error and does not write when installDependencies throws", async () => {
@@ -101,7 +160,7 @@ describe("add command", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
 
     expect(await add("button", { overwrite: true })).toBe(true);
-    expect(mockWrite).toHaveBeenCalledWith("button", validComponent);
+    expect(mockWrite).toHaveBeenCalledWith("button", validComponent, "react");
     mockExists.mockReturnValue(false);
   });
 

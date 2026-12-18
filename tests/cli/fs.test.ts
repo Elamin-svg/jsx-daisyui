@@ -25,6 +25,19 @@ function mockPackageJson(deps: Record<string, string> = {}) {
   );
 }
 
+/** Serves the given project files (path → JSON object or raw text); others are missing. */
+function mockFiles(files: Record<string, unknown>) {
+  const find = (p: unknown) =>
+    Object.keys(files).find((name) => String(p).replace(/\\/g, "/").endsWith(`/${name}`));
+  mockExistsSync.mockImplementation((p) => find(p) !== undefined);
+  mockReadFileSync.mockImplementation(((p: unknown) => {
+    const name = find(p);
+    if (name === undefined) throw new Error(`ENOENT: ${String(p)}`);
+    const content = files[name];
+    return typeof content === "string" ? content : JSON.stringify(content);
+  }) as any);
+}
+
 beforeEach(() => {
   mockExistsSync.mockReturnValue(false);
 });
@@ -54,6 +67,38 @@ describe("getComponentDir", () => {
     mockPackageJson({ next: "^14.0.0" });
     mockExistsSync.mockReturnValue(false);
     expect(getComponentDir()).toBe("components/ui");
+  });
+
+  it("follows the @/ alias of a Vite project (tsconfig.app.json)", () => {
+    mockFiles({
+      "package.json": { dependencies: { react: "^19.0.0", vite: "^6.0.0" } },
+      "tsconfig.app.json": `{
+        // Vite keeps compilerOptions here
+        "compilerOptions": { "paths": { "@/*": ["./src/*"] }, },
+      }`,
+    });
+    expect(getComponentDir()).toBe("src/components/ui");
+  });
+
+  it("follows the ~/ alias of a SolidStart project", () => {
+    mockFiles({
+      "package.json": { dependencies: { "solid-js": "^1.9.0", "@solidjs/start": "^1.0.0" } },
+      "tsconfig.json": { compilerOptions: { paths: { "~/*": ["./src/*"] } } },
+    });
+    expect(getComponentDir("solid")).toBe("src/components/ui");
+  });
+
+  it("follows the ~/ alias of a React Router / Remix project into app/", () => {
+    mockFiles({
+      "package.json": { dependencies: { react: "^19.0.0", "@react-router/dev": "^7.0.0" } },
+      "tsconfig.json": { compilerOptions: { baseUrl: ".", paths: { "~/*": ["./app/*"] } } },
+    });
+    expect(getComponentDir()).toBe("app/components/ui");
+  });
+
+  it("returns src/components/ui for a SolidJS project with src/ and no alias", () => {
+    mockFiles({ "package.json": { dependencies: { "solid-js": "^1.9.0" } }, src: "" });
+    expect(getComponentDir("solid")).toBe("src/components/ui");
   });
 
   it("returns components/ui for non-Next.js projects even with src/", () => {
