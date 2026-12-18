@@ -18,6 +18,14 @@ npx jsx-daisyui add button
 
 This copies the component into your `components/ui/` folder and installs any dependencies it needs.
 
+The CLI reads your `package.json` to pick the React or SolidJS version: Next.js, Vite, React Router, Remix, SolidStart and Astro projects are all detected. Components go next to the folder your `@/` or `~/` import alias points at, for example `src/components/ui/`.
+
+If a project uses both React and SolidJS, choose one:
+
+```bash
+npx jsx-daisyui add button --framework=solid
+```
+
 ---
 
 ## Next Steps

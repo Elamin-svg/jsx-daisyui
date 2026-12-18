@@ -1,12 +1,14 @@
 # Introduction
 
-jsx-daisyui is a free collection of daisyUI blocks and components for React, built on daisyUI v5 and Tailwind CSS v4. Components are copied directly into your project, and [blocks](/blocks) give you ready-made page sections built from them, so you own the code and can change whatever you want.
+jsx-daisyui is a free collection of daisyUI components for React and SolidJS, built on daisyUI v5 and Tailwind CSS v4. Components are copied directly into your project, so you own the code and can change whatever you want. For whole page sections, [blocks](/blocks) give you ready-made React layouts built from the same components.
 
 ---
 
 ## Why daisyUI JSX?
 
-daisyUI gives you great looking components via Tailwind CSS classes. This library wraps those classes into React components with proper props, refs, and variants so you don't have to wire everything up yourself.
+daisyUI gives you great looking components via Tailwind CSS classes. This library wraps those classes into React and SolidJS components with proper props, refs, and variants so you don't have to wire everything up yourself.
+
+Every component has a React and a SolidJS version with the same props. Pick your framework at the top of the sidebar and the docs show its code.
 
 ---
 
@@ -16,7 +18,7 @@ There is no package to install. You pick the components you need and add them vi
 
 <CodeBlock code={`npx jsx-daisyui add button`} label="bash" lang="bash" />
 
-The component gets copied into your `components/ui/` folder. It's just a file in your project. Read it, edit it, delete it.
+The CLI detects whether your project uses React or SolidJS and copies the matching version into your `components/ui/` folder. It's just a file in your project. Read it, edit it, delete it.
 
 ---
 
