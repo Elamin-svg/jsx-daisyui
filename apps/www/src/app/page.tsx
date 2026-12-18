@@ -14,7 +14,7 @@ import { blockCategories } from "@/lib/blocks";
 
 const TITLE = "daisyUI Components for React and SolidJS";
 const DESCRIPTION =
-  "Free daisyUI components for React and SolidJS. Add typed daisyUI 5 components with one command: the CLI detects your framework. Plus ready-made React page blocks. Tailwind CSS 4, TypeScript, MIT licensed.";
+  "Free daisyUI components for React and SolidJS. Add typed daisyUI 5 components with one command: the CLI detects your framework. Plus ready-made page blocks for both. Tailwind CSS 4, TypeScript, MIT licensed.";
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | jsx-daisyui` },
@@ -42,7 +42,7 @@ const heroPoints = [
   `${COMPONENT_COUNT} components for React and SolidJS, with a typed prop for every daisyUI variant`,
   "One command adds a component; the CLI detects React or SolidJS for you",
   "Works with all 35 daisyUI themes, dark mode included",
-  `${blockTotal} ready-made React blocks when you need a whole page section`,
+  `${blockTotal} ready-made blocks for React and SolidJS when you need a whole page section`,
 ];
 
 const features = [
@@ -70,7 +70,7 @@ const faqs = [
   {
     question: "What is jsx-daisyui?",
     answer:
-      "A free collection of daisyUI components for React and SolidJS. daisyUI itself ships CSS classes. jsx-daisyui turns them into typed components, and offers ready-made React page blocks built from them.",
+      "A free collection of daisyUI components for React and SolidJS. daisyUI itself ships CSS classes. jsx-daisyui turns them into typed components, and offers ready-made page blocks for React and SolidJS built from them.",
   },
   {
     question: "Does it work with SolidJS?",
@@ -209,7 +209,7 @@ export default function Home() {
                 </div>
               </div>
               <div>
-                <p className="mb-3 text-sm font-medium text-base-content/60">3. Or paste a whole React section</p>
+                <p className="mb-3 text-sm font-medium text-base-content/60">3. Or paste a whole section</p>
                 <ul className="grid grid-cols-3 gap-3">
                   {heroBlocks.map((category) => (
                     <li key={category.slug}>
@@ -256,7 +256,7 @@ export default function Home() {
               </h2>
               <p className="mt-3 text-lg text-pretty text-base-content/70">
                 Navbars, hero sections, pricing tables, FAQs, footers and login
-                forms: {blockTotal} React blocks in {blockCategories.length}{" "}
+                forms: {blockTotal} blocks for React and SolidJS in {blockCategories.length}{" "}
                 categories, built from the same components, so a whole landing
                 page fits together.
               </p>

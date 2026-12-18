@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | jsx-daisyui",
   },
   description:
-    "Free daisyUI components for React and SolidJS: typed UI components built on daisyUI 5, Tailwind CSS 4 and TypeScript, added with one command, plus ready-made React page blocks. Open source, MIT licensed.",
+    "Free daisyUI components for React and SolidJS: typed UI components built on daisyUI 5, Tailwind CSS 4 and TypeScript, added with one command, plus ready-made page blocks for React and SolidJS. Open source, MIT licensed.",
   keywords: [
     "daisyUI components",
     "daisyUI React",
@@ -39,6 +39,7 @@ export const metadata: Metadata = {
     "React component library",
     "SolidJS component library",
     "React UI blocks",
+    "SolidJS UI blocks",
     "copy paste React components",
     "shadcn alternative",
     "TypeScript components",
