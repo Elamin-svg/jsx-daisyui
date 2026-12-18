@@ -12,9 +12,9 @@ import ReactLogo from "../../public/logos/react.svg";
 import { BlockThumbnail } from "@/components/blocks/block-thumbnail";
 import { blockCategories } from "@/lib/blocks";
 
-const TITLE = "daisyUI Blocks & Components for React";
+const TITLE = "daisyUI Components for React and SolidJS";
 const DESCRIPTION =
-  "Free daisyUI blocks and components for React. Paste ready-made hero, pricing, FAQ and footer sections, or add typed daisyUI 5 components with one command. Tailwind CSS 4, TypeScript, MIT licensed.";
+  "Free daisyUI components for React and SolidJS. Add typed daisyUI 5 components with one command: the CLI detects your framework. Plus ready-made React page blocks. Tailwind CSS 4, TypeScript, MIT licensed.";
 
 export const metadata: Metadata = {
   title: { absolute: `${TITLE} | jsx-daisyui` },
@@ -39,10 +39,10 @@ const featuredBlocks = ["hero", "features", "pricing", "testimonials", "faq", "f
 const heroBlocks = featuredBlocks.filter((c) => ["hero", "pricing", "footer"].includes(c.slug));
 
 const heroPoints = [
-  `${blockTotal} blocks in ${blockCategories.length} categories: navbars, heroes, pricing, FAQs, footers and more`,
-  `${COMPONENT_COUNT} React components with a typed prop for every daisyUI variant`,
+  `${COMPONENT_COUNT} components for React and SolidJS, with a typed prop for every daisyUI variant`,
+  "One command adds a component; the CLI detects React or SolidJS for you",
   "Works with all 35 daisyUI themes, dark mode included",
-  "Free and open source under the MIT license",
+  `${blockTotal} ready-made React blocks when you need a whole page section`,
 ];
 
 const features = [
@@ -50,13 +50,13 @@ const features = [
     icon: Copy,
     title: "The code is yours",
     description:
-      "One command copies a component into your project. Change it however you like. No package to keep up to date.",
+      "One command copies the React or SolidJS version of a component into your project. Change it however you like. No package to keep up to date.",
   },
   {
     icon: Palette,
     title: "Every daisyUI theme",
     description:
-      "Built on daisyUI 5 and Tailwind CSS 4. Switch between the 35 built-in themes or your own, and every block follows.",
+      "Built on daisyUI 5 and Tailwind CSS 4. Switch between the 35 built-in themes or your own, and every component follows.",
   },
   {
     icon: ShieldCheck,
@@ -70,7 +70,12 @@ const faqs = [
   {
     question: "What is jsx-daisyui?",
     answer:
-      "A free collection of daisyUI blocks and components for React. daisyUI itself ships CSS classes. jsx-daisyui turns them into typed React components and builds full page sections on top of them.",
+      "A free collection of daisyUI components for React and SolidJS. daisyUI itself ships CSS classes. jsx-daisyui turns them into typed components, and offers ready-made React page blocks built from them.",
+  },
+  {
+    question: "Does it work with SolidJS?",
+    answer:
+      "Yes. Every component has a SolidJS version with the same props, built with signals and splitProps. The CLI sees solid-js in your package.json and adds the SolidJS version; the docs show the SolidJS code when you pick SolidJS in the sidebar.",
   },
   {
     question: "Do I install it as an npm package?",
@@ -80,7 +85,7 @@ const faqs = [
   {
     question: "Which versions does it support?",
     answer:
-      "daisyUI 5, Tailwind CSS 4 and React 18 or 19, written in TypeScript. It works in Next.js, Vite and any other React setup with Tailwind.",
+      "daisyUI 5, Tailwind CSS 4, React 18 or 19 and SolidJS 1.8 or newer, written in TypeScript. It works in Next.js, Vite, React Router, SolidStart, Astro and any other React or SolidJS setup with Tailwind.",
   },
   {
     question: "How is it different from shadcn/ui?",
@@ -108,7 +113,7 @@ const jsonLd = {
       description: DESCRIPTION,
       url: "https://jsx-daisyui.com",
       codeRepository: "https://github.com/Elamin-svg/jsx-daisyui",
-      programmingLanguage: ["TypeScript", "React"],
+      programmingLanguage: ["TypeScript", "React", "SolidJS"],
       license: "https://opensource.org/licenses/MIT",
     },
     {
@@ -136,21 +141,24 @@ export default function Home() {
       <section className="md:px-4">
         <div className={`${section} grid items-center gap-12 py-12 md:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24`}>
           <div className="flex flex-col items-start">
-            <Link href="/blocks" className="mb-6">
+            <Link href="/docs/solid/button" className="mb-6">
               <Badge variant="outline" className="gap-1.5 py-3 hover:border-base-content/30">
-                New: {blockTotal} free blocks <ArrowRight className="size-3.5" />
+                <Image src={SolidjsLogo} alt="" width={14} height={14} className="size-3.5" />
+                New: SolidJS components <ArrowRight className="size-3.5" />
               </Badge>
             </Link>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl">
               <Image src={DaisyuiLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
-              daisyUI blocks and components for{" "}
+              daisyUI components for{" "}
               <Image src={ReactLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
-              React
+              React and{" "}
+              <Image src={SolidjsLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
+              SolidJS
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-base-content/70 md:mt-6">
-              Build landing pages and apps from free, open-source page sections
-              and typed UI components. Paste a hero, pricing table or footer, or
-              add one component with a single command. Every file lands in your
+              Free, open-source UI components with typed props for every daisyUI
+              variant. Add one with a single command and get the React or SolidJS
+              version, whichever your project uses. Every file lands in your
               project, so you can change every line.
             </p>
             <ul className="mt-6 grid gap-2.5 text-base-content/80">
@@ -162,21 +170,17 @@ export default function Home() {
               ))}
             </ul>
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link href="/blocks">
+              <Link href="/docs/introduction">
                 <Button size="lg" color="primary" className="w-full sm:w-auto">
-                  Browse {blockTotal} blocks <ArrowRight className="size-4" />
+                  Explore {COMPONENT_COUNT} components <ArrowRight className="size-4" />
                 </Button>
               </Link>
-              <Link href="/docs/introduction">
+              <Link href="/blocks">
                 <Button size="lg" variant="ghost" className="w-full border-base-300 sm:w-auto sm:border-transparent">
-                  Explore components
+                  Browse blocks
                 </Button>
               </Link>
             </div>
-            <p className="mt-5 flex items-center gap-2 text-sm text-base-content/60">
-              <Image src={SolidjsLogo} alt="" width={16} height={16} className="size-4" />
-              SolidJS support is on the way.
-            </p>
           </div>
 
           <Card variant="border" className="w-full min-w-0 border-base-300 bg-base-200">
@@ -186,7 +190,7 @@ export default function Home() {
                 <MockupCode className="bg-neutral text-neutral-content">
                   <MockupCode.Line prefix="$">npx jsx-daisyui add button</MockupCode.Line>
                   <MockupCode.Line prefix=">" className="text-success">
-                    ✅ button → components/ui/button.tsx
+                    ✅ button (React) → components/ui/button.tsx
                   </MockupCode.Line>
                 </MockupCode>
               </div>
@@ -205,7 +209,7 @@ export default function Home() {
                 </div>
               </div>
               <div>
-                <p className="mb-3 text-sm font-medium text-base-content/60">3. Or paste a whole section</p>
+                <p className="mb-3 text-sm font-medium text-base-content/60">3. Or paste a whole React section</p>
                 <ul className="grid grid-cols-3 gap-3">
                   {heroBlocks.map((category) => (
                     <li key={category.slug}>
@@ -224,19 +228,37 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Features */}
+      <section className="border-t border-base-300 md:px-4">
+        <div className={`${section} py-16 md:py-20`}>
+          <h2 className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
+            daisyUI components that feel native to React and SolidJS
+          </h2>
+          <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
+            {features.map(({ icon: Icon, title, description }) => (
+              <div key={title}>
+                <Icon className="mb-4 size-6 text-primary" aria-hidden />
+                <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+                <p className="leading-relaxed text-base-content/70">{description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Blocks */}
       <section className="border-t border-base-300 md:px-4">
         <div className={`${section} py-16 md:py-24`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl">
               <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-                Free daisyUI blocks for every section of your page
+                Need a whole section? Start from a block
               </h2>
               <p className="mt-3 text-lg text-pretty text-base-content/70">
                 Navbars, hero sections, pricing tables, FAQs, footers and login
-                forms. {blockTotal} blocks in {blockCategories.length} categories,
-                each built from the same components, so a whole landing page
-                fits together.
+                forms: {blockTotal} React blocks in {blockCategories.length}{" "}
+                categories, built from the same components, so a whole landing
+                page fits together.
               </p>
             </div>
             <Link href="/blocks" className="-ms-4 md:ms-0">
@@ -265,24 +287,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="border-t border-base-300 md:px-4">
-        <div className={`${section} py-16 md:py-20`}>
-          <h2 className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">
-            daisyUI components that feel native to React
-          </h2>
-          <div className="mt-10 grid grid-cols-1 gap-10 md:grid-cols-3">
-            {features.map(({ icon: Icon, title, description }) => (
-              <div key={title}>
-                <Icon className="mb-4 size-6 text-primary" aria-hidden />
-                <h3 className="mb-2 text-lg font-semibold">{title}</h3>
-                <p className="leading-relaxed text-base-content/70">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* FAQ */}
       <section className="border-t border-base-300 md:px-4">
         <div className={`${section} grid gap-10 py-16 md:py-20 lg:grid-cols-[1fr_2fr]`}>
@@ -302,20 +306,20 @@ export default function Home() {
       <section className="border-t border-base-300 md:px-4">
         <div className={`${section} flex flex-col items-center py-16 text-center md:py-24`}>
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-            Your next landing page is a few blocks away
+            Add your first daisyUI component in one command
           </h2>
           <p className="mt-3 text-lg text-pretty text-base-content/70">
-            Free daisyUI blocks and components for React. Open source under the MIT license.
+            Free daisyUI components for React and SolidJS. Open source under the MIT license.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/blocks">
+            <Link href="/docs/installation">
               <Button size="lg" color="primary">
-                Browse blocks <ArrowRight className="size-4" />
+                Add your first component <ArrowRight className="size-4" />
               </Button>
             </Link>
-            <Link href="/docs/introduction">
+            <Link href="/blocks">
               <Button size="lg" variant="ghost">
-                Add your first component
+                Browse blocks
               </Button>
             </Link>
           </div>
