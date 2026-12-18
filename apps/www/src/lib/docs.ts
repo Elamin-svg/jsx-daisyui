@@ -29,14 +29,14 @@ export const docs: Doc[] = [
   {
     title: "Introduction",
     description:
-      "Get started with daisyUI React components and explore what's available in this library.",
+      "Get started with jsx-daisyui: free daisyUI blocks and components for React, copied straight into your project.",
     slug: "/docs/introduction",
     group: "get-started",
   },
   {
     title: "Installation",
     description:
-      "Learn how to install and set up daisyUI JSX in your Next.js or React project.",
+      "Install daisyUI 5 and Tailwind CSS 4, then add jsx-daisyui components to your Next.js, Vite or React project with one command.",
     slug: "/docs/installation",
     group: "get-started",
   },
