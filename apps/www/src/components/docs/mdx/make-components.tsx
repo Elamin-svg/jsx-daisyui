@@ -1,9 +1,12 @@
 import { getRegistryComponent } from "@/server/get-registry-comp";
+import type { Framework } from "@/lib/framework";
 import { InstallationClient } from "../installation/installation-client";
+import { PreviewServer } from "../display/preview-server";
 
 export function makeComponents(
   id: string,
   registryComp: ReturnType<typeof getRegistryComponent>,
+  framework: Framework = "react",
 ) {
   let injected = false;
   return {
@@ -28,5 +31,8 @@ export function makeComponents(
         </p>
       );
     },
+    Preview: (props: React.ComponentProps<typeof PreviewServer>) => (
+      <PreviewServer {...props} framework={framework} />
+    ),
   };
 }
