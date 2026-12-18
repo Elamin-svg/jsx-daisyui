@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@registry/*": ["../../registry/*"] }
+  },
+  "include": [".demo-check/**/*", "../../registry/components/solid/**/*"]
+}

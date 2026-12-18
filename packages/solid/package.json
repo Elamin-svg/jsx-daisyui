@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run --config vitest.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck:demos": "node ../../scripts/build-solid-demos.mjs --emit .demo-check && tsc -p tsconfig.demos.json --noEmit"
   },
   "dependencies": {
     "cally": "^0.8.0",
