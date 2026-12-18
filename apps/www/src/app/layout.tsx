@@ -1,6 +1,7 @@
 import { Footer, Navbar } from "@/components/layout";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Toaster } from "@registry/components/react/feedback/toast";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
@@ -76,6 +77,7 @@ export default function RootLayout({
           {children}
         </SiteShell>
         <Toaster />
+        <Analytics />
       </body>
     </html>
   );
