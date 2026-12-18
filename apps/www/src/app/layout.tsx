@@ -13,23 +13,42 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jsx-daisyui.com"),
+  applicationName: "jsx-daisyui",
   title: {
-    default: "jsx-daisyui | React DaisyUI Components for Tailwind CSS",
+    default: "jsx-daisyui | daisyUI Blocks & Components for React",
     template: "%s | jsx-daisyui",
   },
   description:
-    "Build faster with jsx-daisyui, an open-source React component library built on daisyUI v5, Tailwind CSS v4, and TypeScript. Copy accessible, customizable UI components directly into your project.",
+    "Free daisyUI blocks and components for React. Copy-paste page sections and typed UI components built on daisyUI 5, Tailwind CSS 4 and TypeScript. Open source, MIT licensed.",
   keywords: [
-    "React components",
+    "daisyUI blocks",
     "daisyUI components",
+    "daisyUI React",
+    "React daisyUI",
+    "daisyUI templates",
+    "daisyUI landing page",
     "daisyUI v5",
+    "Tailwind CSS blocks",
     "Tailwind CSS components",
     "Tailwind CSS v4",
-    "React UI library",
-    "TypeScript components",
-    "accessible UI components",
+    "React UI blocks",
+    "React component library",
     "copy paste React components",
+    "shadcn alternative",
+    "TypeScript components",
   ],
+  authors: [{ name: "Elamin-svg", url: "https://github.com/Elamin-svg" }],
+  creator: "Elamin-svg",
+  openGraph: {
+    type: "website",
+    siteName: "jsx-daisyui",
+    locale: "en_US",
+    images: [{ url: "/logos/jsx-daisyui.png", alt: "jsx-daisyui logo" }],
+  },
+  twitter: {
+    card: "summary",
+    images: ["/logos/jsx-daisyui.png"],
+  },
 };
 
 export default function RootLayout({
