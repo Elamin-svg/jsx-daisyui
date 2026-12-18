@@ -8,6 +8,8 @@ export type BlockEntry = {
 export type BlockCategory = {
   /** URL segment and folder name in registry/blocks/react. */
   slug: string;
+  /** Search phrase for titles and headings, e.g. "pricing table". */
+  keyword: string;
   title: string;
   description: string;
   blocks: BlockEntry[];
@@ -16,6 +18,7 @@ export type BlockCategory = {
 export const blockCategories: BlockCategory[] = [
   {
     slug: "navbar",
+    keyword: "navbar",
     title: "Navbars",
     description: "Top navigation with menus, actions and mobile dropdowns.",
     blocks: [
@@ -28,6 +31,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "hero",
+    keyword: "hero section",
     title: "Heroes",
     description: "The first section of a page: a headline, a call to action and an image.",
     blocks: [
@@ -41,6 +45,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "features",
+    keyword: "feature section",
     title: "Features",
     description: "Explain what the product does with grids, lists, cards and images.",
     blocks: [
@@ -53,6 +58,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "logos",
+    keyword: "logo cloud",
     title: "Logos",
     description: "Show who already uses the product.",
     blocks: [
@@ -65,6 +71,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "stats",
+    keyword: "stats section",
     title: "Stats",
     description: "Key numbers, from a simple row to goals with progress bars.",
     blocks: [
@@ -77,6 +84,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "testimonials",
+    keyword: "testimonial",
     title: "Testimonials",
     description: "Quotes and reviews from customers.",
     blocks: [
@@ -89,6 +97,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "pricing",
+    keyword: "pricing table",
     title: "Pricing",
     description: "Plans, prices and comparisons.",
     blocks: [
@@ -101,6 +110,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "faq",
+    keyword: "FAQ section",
     title: "FAQ",
     description: "Answer common questions before people ask them.",
     blocks: [
@@ -113,6 +123,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "cta",
+    keyword: "call to action",
     title: "Call to action",
     description: "Sections that ask for the next step.",
     blocks: [
@@ -125,6 +136,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "team",
+    keyword: "team section",
     title: "Team",
     description: "Introduce the people behind the product.",
     blocks: [
@@ -137,6 +149,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "contact",
+    keyword: "contact form",
     title: "Contact",
     description: "Forms and details for getting in touch.",
     blocks: [
@@ -149,6 +162,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "footer",
+    keyword: "footer",
     title: "Footers",
     description: "The bottom of every page: links, legal and contact details.",
     blocks: [
@@ -161,6 +175,7 @@ export const blockCategories: BlockCategory[] = [
   },
   {
     slug: "auth",
+    keyword: "login and signup",
     title: "Authentication",
     description: "Sign in, sign up and verification screens.",
     blocks: [
