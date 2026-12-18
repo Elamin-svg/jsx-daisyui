@@ -30,7 +30,8 @@
     "test": "vitest run",
     "test:solid": "npm run test --workspace=packages/solid",
     "typecheck:solid": "npm run typecheck --workspace=packages/solid",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e:solid": "npm run test:e2e --workspace=packages/solid"
   },
   "workspaces": [
     "apps/*",

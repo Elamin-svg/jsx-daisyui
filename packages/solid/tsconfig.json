@@ -11,6 +11,8 @@
     "skipLibCheck": true
   },
   "include": [
-    "../../registry/components/solid/**/*"
+    "../../registry/components/solid/**/*",
+    "e2e/**/*",
+    "playwright.config.ts"
   ]
 }
