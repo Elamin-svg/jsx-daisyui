@@ -1,14 +1,18 @@
 import path from "path";
 import fs from "fs";
-import { registry } from "@/../../registry/components/react/index";
+import { registry as reactRegistry } from "@/../../registry/components/react/index";
+import { registry as solidRegistry } from "@/../../registry/components/solid/index";
+import type { Framework } from "@/lib/framework";
 
-export function getRegistryComponent(name: string) {
-  const component = name ? (registry as Record<string, any>)[name] : null;
+const registries = { react: reactRegistry, solid: solidRegistry };
+
+export function getRegistryComponent(name: string, framework: Framework = "react") {
+  const component = name ? (registries[framework] as Record<string, any>)[name] : null;
   if (!component) return null;
 
   const filePath = path.join(
     process.cwd(),
-    "../../registry/components/react",
+    `../../registry/components/${framework}`,
     component.file,
   );
   let source: string;
@@ -28,8 +32,9 @@ export function getRegistryComponent(name: string) {
 
   return {
     source,
-    dependencies: component.dependencies,
+    dependencies: component.dependencies as string[],
     registryDependencies,
-    isClient: component.isClient,
+    isClient: component.isClient as boolean | undefined,
+    framework,
   };
 }
