@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-18
+
+### Added
+
+- SolidJS versions of all 60 components, with unit and end-to-end tests
+- The CLI detects whether a project uses React or SolidJS (Next.js, Vite, React Router, Remix, SolidStart, Astro) and adds the matching component; `--framework=react|solid` chooses when a project uses both
+- The CLI places components next to the folder the `@/*` or `~/*` import alias points at
+- SolidJS docs at `/docs/solid/<component>`, with SolidJS code for every example
+- React or SolidJS can be chosen in the docs sidebar and mobile menu
+- Sitemap, robots.txt and Vercel Analytics
+- Home page FAQ and structured data
+
+### Changed
+
+- Each docs page has its own title, description and canonical URL
+- Block pages and the site copy lead with daisyUI blocks and components
+- Blocks come first in the navbar
+- The registry API answers `?framework=solid` with the SolidJS component; without it, it answers as before
+
 ## [2.2.0] - 2026-12-17
 
 ### Added
@@ -98,6 +117,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Compatible with daisyUI v5 and Tailwind CSS v4
 - React 18+ support
 
+[2.3.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.2.0...2.1.0
 [1.2.0]: https://github.com/Elamin-svg/jsx-daisyui/compare/1.1.0...1.2.0
