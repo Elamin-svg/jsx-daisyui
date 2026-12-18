@@ -11,8 +11,12 @@ const withMDX = createMDX({
 const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "ts", "tsx", "md", "mdx"],
   outputFileTracingIncludes: {
-    "/api/registry/[name]": ["../../registry/components/react/**/*.tsx"],
+    "/api/registry/[name]": [
+      "../../registry/components/react/**/*.tsx",
+      "../../registry/components/solid/**/*.tsx",
+    ],
     "/docs/[id]": ["../../registry/components/react/**/*.tsx"],
+    "/docs/solid/[id]": ["../../registry/components/solid/**/*.tsx"],
   },
   webpack: (config) => {
     config.module.rules.push({
