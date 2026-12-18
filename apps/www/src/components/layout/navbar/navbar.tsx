@@ -1,6 +1,9 @@
 "use client";
 
 import { docsByGroup } from "@/lib/docs";
+import { docHref, parseDocPath } from "@/lib/framework";
+import { useDocsFramework } from "@/lib/use-docs-framework";
+import { FrameworkSelect } from "@/components/docs/framework-select";
 import GithubIcon from "@/components/icons/github";
 import Button from "@registry/components/react/forms/button";
 import { Drawer, useDrawer } from "@registry/components/react/layout/drawer";
@@ -95,7 +98,10 @@ export function DrawerNavbar() {
   const pathname = usePathname();
   const drawer = useDrawer();
 
-  const isActive = (slug: string) => pathname.endsWith(slug);
+  // Component links point at the version of the chosen framework.
+  const { id: activeId } = parseDocPath(pathname);
+  const { framework } = useDocsFramework();
+  const isActive = (slug: string) => pathname.startsWith("/docs") && slug === `/docs/${activeId}`;
 
   return (
     <Drawer
@@ -123,6 +129,8 @@ export function DrawerNavbar() {
             <GithubIcon />
           </div>
 
+          <FrameworkSelect className="px-4 pt-3" />
+
           <ul className="menu pt-3 gap-1 w-full pr-8">
             <li className="w-full">
               <Link
@@ -142,7 +150,7 @@ export function DrawerNavbar() {
                   {items.map((doc) => (
                     <li key={doc.slug} className="w-full">
                       <Link
-                        href={doc.slug}
+                        href={docHref(doc.slug.replace("/docs/", ""), framework)}
                         onClick={drawer.close}
                         className={`text-base ${isActive(doc.slug) ? "bg-primary text-primary-content" : ""}`}
                       >
