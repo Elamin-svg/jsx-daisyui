@@ -62,8 +62,8 @@ function HomeLink({ className = "" }: { className?: string }) {
 }
 
 const navLinks = [
-  { href: "/blocks", label: "Blocks", icon: LayoutGrid },
   { href: "/docs", label: "Components", icon: Paperclip },
+  { href: "/blocks", label: "Blocks", icon: LayoutGrid },
 ];
 
 // desktop only
