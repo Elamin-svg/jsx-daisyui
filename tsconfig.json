@@ -23,6 +23,7 @@
   ],
   "exclude": [
     "registry/components/solid/**/*",
+    "registry/demos/solid/**/*",
     "packages/solid/**/*"
   ]
 }
