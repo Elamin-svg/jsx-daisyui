@@ -17,7 +17,7 @@ export default function Sidebar() {
   const hrefOf = (slug: string) => docHref(slug.replace("/docs/", ""), framework);
 
   return (
-    <div className="flex-col z-1 md:flex hidden fixed bg-base-100 pb-24 pt-4 p-2   items-end justify-start overflow-y-auto h-screen">
+    <div className="flex-col z-1 md:flex hidden fixed bg-base-100 pb-32 pt-4 p-2   items-end justify-start overflow-y-auto h-screen">
       <FrameworkSelect className="md:max-w-46 lg:max-w-74 px-2 pt-2" />
       <ul className="menu gap-1 menu-horizontal md:max-w-46 lg:max-w-74 w-full h-fit">
         {docsByGroup.map(({ key, label, items }) => (
