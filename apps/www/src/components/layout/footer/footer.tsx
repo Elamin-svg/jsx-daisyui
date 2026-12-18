@@ -5,8 +5,8 @@ export default function FooterSection() {
     <Footer className="container mx-auto p-4  ">
       <Footer.Aside className="text-center mx-auto">
         <p className="text-sm   text-base-content/60">
-          © {new Date().getFullYear()} jsx-daisyui. All rights reserved. | Built
-          with DaisyUI and React.
+          © {new Date().getFullYear()} jsx-daisyui. Free daisyUI blocks and
+          components for React. Not affiliated with daisyUI.
         </p>
       </Footer.Aside>
     </Footer>
