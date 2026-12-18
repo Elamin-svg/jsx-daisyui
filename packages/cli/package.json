@@ -1,6 +1,6 @@
 {
   "name": "jsx-daisyui",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "A CLI tool to add jsx-daisyui components directly into your React or SolidJS project.",
   "keywords": [
     "daisyui",
