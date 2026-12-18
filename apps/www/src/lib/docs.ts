@@ -29,7 +29,7 @@ export const docs: Doc[] = [
   {
     title: "Introduction",
     description:
-      "Get started with jsx-daisyui: free daisyUI blocks and components for React, copied straight into your project.",
+      "Get started with jsx-daisyui: free daisyUI components for React and SolidJS, copied straight into your project.",
     slug: "/docs/introduction",
     group: "get-started",
   },
