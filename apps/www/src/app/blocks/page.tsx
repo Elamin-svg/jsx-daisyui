@@ -3,24 +3,29 @@ import Link from "next/link";
 import { BlockThumbnail } from "@/components/blocks/block-thumbnail";
 import { blockCategories } from "@/lib/blocks";
 
-export const metadata: Metadata = {
-  title: "Blocks",
-  description:
-    "Ready-made page sections built from jsx-daisyui components: navbars, heroes, features, pricing, footers and more. Preview them, copy the code and install the components they use.",
-  alternates: { canonical: "/blocks" },
-};
-
 const total = blockCategories.reduce((sum, category) => sum + category.blocks.length, 0);
+
+export const metadata: Metadata = {
+  title: "Free daisyUI Blocks for React and Tailwind CSS",
+  description: `${total} free daisyUI blocks for React: navbars, hero sections, pricing tables, FAQs, footers, login forms and more. Preview each section, copy the code and build a landing page in minutes.`,
+  alternates: { canonical: "/blocks" },
+  openGraph: {
+    url: "/blocks",
+    title: "Free daisyUI Blocks for React and Tailwind CSS",
+    description: `${total} copy-paste page sections built with daisyUI 5, Tailwind CSS 4 and React.`,
+  },
+};
 
 export default function BlocksPage() {
   return (
     <main className="container mx-auto max-w-7xl px-4 py-12 md:px-8">
       <header className="max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight">Blocks</h1>
+        <h1 className="text-4xl font-bold tracking-tight">daisyUI blocks for React</h1>
         <p className="mt-3 text-lg text-pretty text-base-content/70">
-          {total} ready-made page sections built from jsx-daisyui components.
-          Pick a category, copy the code, then add the components each block
-          uses with the CLI.
+          {total} free page sections for landing pages, SaaS sites and apps,
+          built with daisyUI 5 and Tailwind CSS 4. Pick a category, copy the
+          code, then add the components each block uses with one CLI command.
+          Every block follows your daisyUI theme, dark mode included.
         </p>
       </header>
 
