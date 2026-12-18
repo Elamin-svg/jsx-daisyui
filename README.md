@@ -1,6 +1,6 @@
 # jsx-daisyui
 
-Free daisyUI blocks and components for React, built with daisyUI v5, Tailwind CSS v4 and TypeScript. Paste ready-made page sections, or add single components with one command.
+Free daisyUI components for React and SolidJS, built with daisyUI v5, Tailwind CSS v4 and TypeScript. Add a component with one command, or paste ready-made React page blocks.
 
 > **jsx-daisyui** is not affiliated with or endorsed by daisyUI. It is an independent library built on top of the daisyUI v5 design system.
 
@@ -18,17 +18,21 @@ npx jsx-daisyui add button
 
 This copies the component directly into your `components/ui/` folder and installs any required dependencies automatically. You own the code — no package to update, no version conflicts.
 
+The CLI detects whether your project uses **React** or **SolidJS** (Next.js, Vite, React Router, Remix, SolidStart, Astro) and adds the matching version. In a project with both, pass `--framework=react` or `--framework=solid`.
+
 ---
 
 ## Quick Start
 
 ```tsx
-import { Button } from "@/components/ui/button";
+import Button from "@/components/ui/button";
 
 export default function App() {
-  return <Button>Click me</Button>;
+  return <Button color="primary">Click me</Button>;
 }
 ```
+
+The SolidJS version takes the same props; use `class` instead of `className`.
 
 ---
 
