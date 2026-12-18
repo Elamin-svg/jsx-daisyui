@@ -17,10 +17,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: slug } = await params;
   const category = getBlockCategory(slug);
   if (!category) return {};
+  const title = `daisyUI ${category.keyword} blocks for React`;
+  const description = `${category.blocks.length} free daisyUI ${category.keyword} blocks for React and Tailwind CSS. ${category.description} Preview them live and copy the code.`;
   return {
-    title: `${category.title} blocks`,
-    description: `${category.blocks.length} ${category.title.toLowerCase()} blocks built from jsx-daisyui components. ${category.description}`,
+    title,
+    description,
     alternates: { canonical: `/blocks/${category.slug}` },
+    openGraph: { url: `/blocks/${category.slug}`, title, description },
   };
 }
 
@@ -41,8 +44,14 @@ export default async function BlockCategoryPage({ params }: Props) {
       </nav>
 
       <header className="mt-2 max-w-2xl">
-        <h1 className="text-4xl font-bold tracking-tight">{category.title}</h1>
-        <p className="mt-3 text-lg text-pretty text-base-content/70">{category.description}</p>
+        <h1 className="text-4xl font-bold tracking-tight">
+          daisyUI {category.keyword} blocks
+        </h1>
+        <p className="mt-3 text-lg text-pretty text-base-content/70">
+          {category.description} {category.blocks.length} free React blocks,
+          built with daisyUI 5 and Tailwind CSS 4. Preview each one, copy the
+          code and install the components it uses.
+        </p>
       </header>
 
       <nav aria-label="Block categories" className="-mx-4 mt-8 overflow-x-auto px-4 md:mx-0 md:px-0">
