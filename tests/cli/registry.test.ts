@@ -74,4 +74,17 @@ describe("fetchComponent", () => {
 
     expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/api/registry/button");
   });
+
+  it("asks for the SolidJS version with ?framework=solid", async () => {
+    process.env.JSX_DAISYUI_REGISTRY_URL = "http://localhost:3000/api/registry";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(validComponent),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchComponent("button", "solid");
+
+    expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/api/registry/button?framework=solid");
+  });
 });
