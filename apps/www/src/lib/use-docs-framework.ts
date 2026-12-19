@@ -1,11 +1,10 @@
-"use client";
-
+import { navigate } from "astro:transitions/client";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { docHref, parseDocPath, solidDocIds, type Framework } from "@/lib/framework";
 
+/** Also read by the inline script in sidebar.astro. */
 const STORAGE_KEY = "jsx-daisyui:framework";
-const listeners = new Set<() => void>();
+const CHANGE_EVENT = "jsx-daisyui:framework-change";
 
 function readStored(): Framework {
   return localStorage.getItem(STORAGE_KEY) === "solid" ? "solid" : "react";
@@ -14,12 +13,12 @@ function readStored(): Framework {
 function store(framework: Framework) {
   if (readStored() === framework) return;
   localStorage.setItem(STORAGE_KEY, framework);
-  listeners.forEach((listener) => listener());
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  window.addEventListener(CHANGE_EVENT, listener);
+  return () => window.removeEventListener(CHANGE_EVENT, listener);
 }
 
 /**
@@ -28,9 +27,7 @@ function subscribe(listener: () => void) {
  * Introduction, the last choice is kept in localStorage. `select` remembers the
  * choice and moves a component page to its other version.
  */
-export function useDocsFramework() {
-  const pathname = usePathname();
-  const router = useRouter();
+export function useDocsFramework(pathname: string) {
   const { framework: urlFramework, id } = parseDocPath(pathname);
   const isComponentPage = pathname.startsWith("/docs") && solidDocIds.has(id);
 
@@ -45,9 +42,9 @@ export function useDocsFramework() {
   const select = useCallback(
     (next: Framework) => {
       store(next);
-      if (isComponentPage) router.push(docHref(id, next));
+      if (isComponentPage && next !== urlFramework) void navigate(docHref(id, next));
     },
-    [id, isComponentPage, router],
+    [id, isComponentPage, urlFramework],
   );
 
   return { framework, select };

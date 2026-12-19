@@ -1,9 +1,7 @@
-"use client";
-import { Doc } from "@/lib/docs";
+import type { Doc } from "@/lib/docs";
 import { search } from "@/lib/search";
 import { Modal, useModal } from "@registry/components/react/feedback/modal";
 import { Clock1, SearchIcon } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 export default function Search() {
@@ -18,6 +16,8 @@ export default function Search() {
   useEffect(() => {
     try {
       const stored = localStorage.getItem("recentlyViewed");
+      // localStorage is only readable after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (stored) setRecentlyViewed(JSON.parse(stored));
     } catch {
       // ignore malformed data
@@ -45,7 +45,7 @@ export default function Search() {
 
   return (
     <>
-      <button onClick={handleOpen} className="btn btn-ghost btn-square btn-sm">
+      <button onClick={handleOpen} aria-label="Search docs" className="btn btn-ghost btn-square btn-sm">
         <SearchIcon className="size-4.5 cursor-pointer" />
       </button>
 
@@ -63,43 +63,43 @@ export default function Search() {
             {searchValue === "" ? (
               recentlyViewed.length > 0 ? (
                 <>
-                  <p className="flex font-mono items-center mb-1 text-xs gap-0.5 text-base-content/65">
+                  <p className="flex font-mono items-center mb-1 text-xs gap-0.5 text-base-content/70">
                     <Clock1 className="size-3 mr-1" />
                     Recently viewed
                   </p>
                   {recentlyViewed.map((doc, i) => (
                     <li className="w-full" key={i}>
-                      <Link
+                      <a
                         onClick={() => handleDocClick(doc)}
                         className="w-full flex-col flex items-start gap-0"
                         href={doc.slug}
                       >
                         {doc.title}
-                        <span className="text-xs text-base-content/60">
+                        <span className="text-xs text-base-content/70">
                           {doc.group}
                         </span>
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </>
               ) : (
-                <p className="text-sm text-base-content/50">
+                <p className="text-sm text-base-content/70">
                   No recently viewed docs
                 </p>
               )
             ) : results.length > 0 ? (
               results.map((doc, i) => (
                 <li className="w-full flex flex-col" key={i}>
-                  <Link
+                  <a
                     className="w-full flex-col flex items-start gap-0"
                     href={doc.slug}
                     onClick={() => handleDocClick(doc)}
                   >
                     {doc.title}
-                    <span className="text-xs text-base-content/60">
+                    <span className="text-xs text-base-content/70">
                       {doc.group}
                     </span>
-                  </Link>
+                  </a>
                 </li>
               ))
             ) : (

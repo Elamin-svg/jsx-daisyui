@@ -1,0 +1,19 @@
+<script is:inline>
+  // Loading bar at the top during client-side navigation. It lives next to
+  // <body>, because navigation replaces the whole body.
+  (function () {
+    const bar = document.createElement("div");
+    bar.id = "navigation-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.documentElement.append(bar);
+
+    document.addEventListener("astro:before-preparation", function () {
+      delete bar.dataset.state;
+      void bar.offsetWidth; // restart from the left
+      bar.dataset.state = "loading";
+    });
+    document.addEventListener("astro:page-load", function () {
+      if (bar.dataset.state === "loading") bar.dataset.state = "done";
+    });
+  })();
+</script>

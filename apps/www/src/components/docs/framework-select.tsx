@@ -1,22 +1,23 @@
-"use client";
-
-import Image from "next/image";
 import { Check, ChevronDown } from "lucide-react";
 import { Dropdown } from "@registry/components/react/forms/dropdown";
 import { frameworks, type Framework } from "@/lib/framework";
 import { useDocsFramework } from "@/lib/use-docs-framework";
-import ReactLogo from "../../../public/logos/react.svg";
-import SolidjsLogo from "../../../public/logos/solidjs.webp";
 
-const logos = { react: ReactLogo, solid: SolidjsLogo };
+const logos = { react: "/logos/react.svg", solid: "/logos/solidjs.webp" };
 
 function FrameworkLogo({ framework }: { framework: Framework }) {
-  return <Image src={logos[framework]} alt="" width={20} height={20} className="size-5" />;
+  return <img src={logos[framework]} alt="" width={20} height={20} className="size-5" />;
 }
 
 /** Chooses whether the docs show the React or the SolidJS components. */
-export function FrameworkSelect({ className = "" }: { className?: string }) {
-  const { framework, select } = useDocsFramework();
+export function FrameworkSelect({
+  pathname,
+  className = "",
+}: {
+  pathname: string;
+  className?: string;
+}) {
+  const { framework, select } = useDocsFramework(pathname);
   const current = frameworks.find((f) => f.value === framework)!;
 
   return (

@@ -1,0 +1,11 @@
+---
+type Props = { class?: string };
+const { class: className } = Astro.props;
+---
+
+<a href="/" aria-label="jsxdaisyUI home" class:list={["items-center gap-1.5", className]}>
+  <img src="/logos/jsx-daisyui.png" alt="" width="24" height="24" class="size-7 shrink-0" />
+  <span class="text-[17px] leading-none font-semibold tracking-tight">
+    <span class="font-medium text-base-content/70">jsx</span>daisyUI
+  </span>
+</a>

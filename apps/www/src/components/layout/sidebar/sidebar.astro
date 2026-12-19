@@ -1,0 +1,91 @@
+---
+import { FrameworkSelect } from "@/components/docs/framework-select";
+import { docsByGroup } from "@/lib/docs";
+import { docHref, parseDocPath, solidDocIds } from "@/lib/framework";
+import { normalizePathname } from "@/lib/pathname";
+
+const pathname = normalizePathname(Astro.url.pathname);
+const { id: activeId, framework } = parseDocPath(pathname);
+
+// On a component page the URL decides the framework. Elsewhere the reader's
+// last choice does, which only the browser knows; the script below applies it.
+const followsStoredChoice = !solidDocIds.has(activeId);
+---
+
+<div
+  id="docs-sidebar"
+  data-follows-choice={followsStoredChoice ? "" : undefined}
+  class="flex-col z-1 md:flex hidden fixed bg-base-100 pb-32 pt-4 p-2 items-end justify-start overflow-y-auto h-screen"
+>
+  <FrameworkSelect client:load pathname={pathname} className="md:max-w-46 lg:max-w-74 px-2 pt-2" />
+  <ul class="menu gap-1 menu-horizontal md:max-w-46 lg:max-w-74 w-full h-fit">
+    {
+      docsByGroup.map(({ label, items }) => (
+        <li class="w-full">
+          <span class="menu-title text-xs uppercase tracking-widest text-base-content/70 px-3 pt-3 pb-1">
+            {label}
+          </span>
+          <ul class="w-full">
+            {items.map((doc) => {
+              const id = doc.slug.replace("/docs/", "");
+              const active = id === activeId;
+              return (
+                <li class="w-full">
+                  <a
+                    href={docHref(id, framework)}
+                    data-react={docHref(id, "react")}
+                    data-solid={docHref(id, "solid")}
+                    aria-current={active ? "page" : undefined}
+                    class:list={["w-full text-base", active && "bg-primary text-primary-content"]}
+                  >
+                    {doc.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script is:inline>
+  // Inline, so links and scroll position are right before the first paint.
+  // Runs once; after client-side navigation the listeners below take over.
+  (function () {
+    const SCROLL_KEY = "docs-sidebar-scroll";
+    const getSidebar = function () {
+      return document.getElementById("docs-sidebar");
+    };
+
+    // Link to the chosen framework's version (see use-docs-framework.ts).
+    const applyFramework = function () {
+      const sidebar = getSidebar();
+      if (!sidebar || !sidebar.hasAttribute("data-follows-choice")) return;
+      const solid = localStorage.getItem("jsx-daisyui:framework") === "solid";
+      sidebar.querySelectorAll("a[data-solid]").forEach(function (link) {
+        link.setAttribute("href", link.getAttribute(solid ? "data-solid" : "data-react"));
+      });
+    };
+
+    // Keep the scroll position between docs pages.
+    const saveScroll = function () {
+      const sidebar = getSidebar();
+      if (sidebar) sessionStorage.setItem(SCROLL_KEY, String(sidebar.scrollTop));
+    };
+
+    const setup = function () {
+      const sidebar = getSidebar();
+      if (!sidebar) return;
+      applyFramework();
+      sidebar.scrollTop = Number(sessionStorage.getItem(SCROLL_KEY) || 0);
+    };
+
+    setup();
+    document.addEventListener("astro:before-swap", saveScroll);
+    document.addEventListener("astro:after-swap", setup);
+    addEventListener("pagehide", saveScroll);
+    addEventListener("jsx-daisyui:framework-change", applyFramework);
+  })();
+</script>
