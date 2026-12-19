@@ -88,7 +88,6 @@ const DrawerRoot = React.forwardRef<HTMLDivElement, DrawerProps>(
       >
         <div
           ref={ref}
-          aria-expanded={open}
           className={drawerVariants({
             end,
             className,
@@ -100,6 +99,8 @@ const DrawerRoot = React.forwardRef<HTMLDivElement, DrawerProps>(
             className="drawer-toggle"
             checked={open}
             readOnly
+            tabIndex={-1}
+            aria-hidden="true"
           />
 
           {children}
