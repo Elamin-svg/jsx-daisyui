@@ -1,15 +1,4 @@
-"use client";
-
-import {
-  useState,
-  useEffect,
-  useRef,
-  memo,
-  Suspense,
-  useCallback,
-} from "react";
-import { codeToHtml } from "shiki";
-import { codeTheme } from "@/lib/code-theme";
+import { memo, Suspense, useEffect, useRef, useState } from "react";
 import { registry } from "@registry/previews/react/__index__";
 import Loader from "@registry/components/react/feedback/loading";
 import Button from "@registry/components/react/forms/button";
@@ -23,19 +12,11 @@ const VIEWPORTS: { value: BlockViewport; label: string; icon: typeof Monitor }[]
   { value: "mobile", label: "Mobile", icon: Smartphone },
 ];
 
-const highlightCache = new Map<string, string>();
-
-async function getHighlighted(code: string): Promise<string> {
-  if (highlightCache.has(code)) return highlightCache.get(code)!;
-  const html = await codeToHtml(code, { lang: "tsx", theme: codeTheme });
-  highlightCache.set(code, html);
-  return html;
-}
-
 type Props = {
-  name?: string;
-  children?: React.ReactNode;
+  name: string;
   code?: string;
+  /** `code` highlighted by highlight() at build time. */
+  html?: string;
   label?: string;
   className?: string;
   /**
@@ -49,21 +30,18 @@ type Props = {
 
 function PreviewComponent({
   name,
-  children,
   code,
+  html = "",
   label,
   className,
   layout = "center",
 }: Props) {
-  //safe indexed access to avoid TS error
-  const item = name ? (registry as Record<string, any>)[name] : null;
-  const Component = item?.component;
-  const finalLabel = label || name || "";
+  const Component = (registry as Record<string, { component: React.ComponentType }>)[name]?.component;
+  const finalLabel = label || name;
 
   const isBlock = layout === "block";
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [viewport, setViewport] = useState<BlockViewport>("desktop");
-  const [highlighted, setHighlighted] = useState("");
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -86,25 +64,7 @@ function PreviewComponent({
     copyTimer.current = setTimeout(() => setCopied(false), 1500);
   };
 
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  const highlight = useCallback(async () => {
-    if (!code) return;
-    const html = await getHighlighted(code);
-    if (mountedRef.current) setHighlighted(html);
-  }, [code]);
-
-  useEffect(() => {
-    highlight();
-  }, [highlight]);
-
-  if (name && !item) {
+  if (!Component) {
     return (
       <div className="my-6 p-4 border rounded-box text-error">
         Unknown preview: <code>{name}</code>
@@ -118,7 +78,7 @@ function PreviewComponent({
         className={`mt-3 mb-10 w-full rounded-box h-fit border relative shadow-xs max-w-6xl border-base-300 ${isBlock ? "overflow-hidden" : ""} ${className ?? ""}`}
       >
         <div className="flex items-center justify-between gap-3 px-4 py-2 bg-base-200 border-b border-base-300">
-          <span className="min-w-0 truncate text-sm font-mono text-base-content/50">
+          <span className="min-w-0 truncate text-sm font-mono text-base-content/70">
             {finalLabel}
           </span>
           {code && (
@@ -135,7 +95,7 @@ function PreviewComponent({
                       aria-label={label}
                       aria-pressed={viewport === value}
                       title={label}
-                      className={viewport === value ? "bg-base-300 text-base-content" : "text-base-content/60"}
+                      className={viewport === value ? "bg-base-300 text-base-content" : "text-base-content/70"}
                     >
                       <Icon size={16} aria-hidden="true" />
                     </Button>
@@ -163,13 +123,13 @@ function PreviewComponent({
               </span>
               <div className="tabs tabs-box tabs-sm flex-nowrap">
                 <button
-                  className={`tab ${tab === "preview" ? "tab-active" : ""}`}
+                  className={`tab ${tab === "preview" ? "tab-active" : "text-base-content/70!"}`}
                   onClick={() => setTab("preview")}
                 >
                   Preview
                 </button>
                 <button
-                  className={`tab ${tab === "code" ? "tab-active" : ""}`}
+                  className={`tab ${tab === "code" ? "tab-active" : "text-base-content/70!"}`}
                   onClick={() => setTab("code")}
                 >
                   Code
@@ -179,34 +139,26 @@ function PreviewComponent({
           )}
         </div>
         <div className="overflow-x-auto">
-          {tab === "preview" && isBlock && name && viewport !== "desktop" ? (
+          {tab === "preview" && isBlock && viewport !== "desktop" ? (
             <BlockFrame name={name} title={finalLabel} viewport={viewport} />
           ) : tab === "preview" && isBlock ? (
             <div className="min-w-xs bg-base-100">
-              {Component ? (
-                <Suspense fallback={<BlockSkeleton />}>
-                  <Component />
-                </Suspense>
-              ) : (
-                children
-              )}
+              <Suspense fallback={<BlockSkeleton />}>
+                <Component />
+              </Suspense>
             </div>
           ) : tab === "preview" ? (
             <div
               className="p-4 overflow-x-auto min-w-xs min-h-80 max-h-140 h-fit flex flex-wrap items-center justify-center gap-4 bg-base-100"
             >
-              {Component ? (
-                <Suspense fallback={<Loader variant="ring" />}>
-                  <Component />
-                </Suspense>
-              ) : (
-                children
-              )}
+              <Suspense fallback={<Loader variant="ring" />}>
+                <Component />
+              </Suspense>
             </div>
           ) : (
             <div
               className="text-sm     min-w-xs [&>pre]:bg-base-100! [&>pre]:p-4 [&>pre]:m-0"
-              dangerouslySetInnerHTML={{ __html: highlighted }}
+              dangerouslySetInnerHTML={{ __html: html }}
             />
           )}
         </div>

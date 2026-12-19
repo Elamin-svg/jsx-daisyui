@@ -1,0 +1,20 @@
+---
+import type { ComponentProps } from "react";
+import { parseDocPath } from "@/lib/framework";
+import { highlight } from "@/lib/highlight";
+import { sources as reactSources } from "@registry/previews/react/__sources__";
+import { sources as solidSources } from "@registry/previews/solid/__sources__";
+import { Preview } from "./preview";
+
+/**
+ * Looks up and highlights a demo's source, then hydrates the preview. Under
+ * /docs/solid the code is SolidJS; the live preview is the same for both.
+ */
+type Props = Omit<ComponentProps<typeof Preview>, "code" | "html">;
+
+const { framework } = parseDocPath(Astro.url.pathname);
+const code = (framework === "solid" ? solidSources : reactSources)[Astro.props.name];
+const html = code ? await highlight(code) : undefined;
+---
+
+<Preview client:visible={{ rootMargin: "300px" }} {...Astro.props} code={code} html={html} />

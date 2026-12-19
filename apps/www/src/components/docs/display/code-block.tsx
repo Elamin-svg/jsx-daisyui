@@ -1,38 +1,18 @@
-"use client";
-
-import { useState, useEffect, useRef, memo, useCallback } from "react";
-import { codeToHtml } from "shiki";
-import { codeTheme } from "@/lib/code-theme";
+import { memo, useState } from "react";
 import { Copy, Check } from "lucide-react";
 import Button from "@registry/components/react/forms/button";
 
 type Props = {
   code: string;
+  /** `code` highlighted by highlight() at build time. */
+  html: string;
   label?: string;
   lang?: string;
   className?: string;
 };
 
-function CodeBlockComponent({ code, label, lang = "tsx", className }: Props) {
-  const [highlighted, setHighlighted] = useState("");
+function CodeBlockComponent({ code, html, label, lang = "tsx", className }: Props) {
   const [copied, setCopied] = useState(false);
-  const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  const highlight = useCallback(async () => {
-    const html = await codeToHtml(code, { lang, theme: codeTheme });
-    if (mountedRef.current) setHighlighted(html);
-  }, [code, lang]);
-
-  useEffect(() => {
-    highlight();
-  }, [highlight]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(code);
@@ -45,12 +25,13 @@ function CodeBlockComponent({ code, label, lang = "tsx", className }: Props) {
       className={`my-4 max-h-112 min-h-25 w-full overflow-y-auto rounded-box border border-base-300 overflow-hidden shadow-xs ${className ?? ""}`}
     >
       <div className="flex items-center justify-between px-4 py-2 bg-base-200 border-b border-base-300">
-        <span className="text-sm font-mono text-base-content/50">
+        <span className="text-sm font-mono text-base-content/70">
           {label || lang}
         </span>
         <Button
           className="size-fit p-1.5 text-base-content/80"
           variant="ghost"
+          aria-label={copied ? "Code copied" : "Copy code"}
           onClick={handleCopy}
         >
           {copied ? (
@@ -63,7 +44,7 @@ function CodeBlockComponent({ code, label, lang = "tsx", className }: Props) {
 
       <div
         className="text-sm overflow-x-auto [&>pre]:bg-base-100! [&>pre]:p-4 [&>pre]:m-0"
-        dangerouslySetInnerHTML={{ __html: highlighted }}
+        dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>
   );
