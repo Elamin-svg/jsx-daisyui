@@ -1,0 +1,14 @@
+---
+import SiteLayout from "@/layouts/site-layout.astro";
+---
+
+<SiteLayout title="Page not found" noindex>
+  <main class="container mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center gap-4 px-4 text-center">
+    <h1 class="text-4xl font-semibold tracking-tight">Page not found</h1>
+    <p class="text-base-content/70">This page doesn't exist or has moved.</p>
+    <div class="mt-2 flex flex-wrap justify-center gap-3">
+      <a href="/blocks" class="btn btn-primary">Browse blocks</a>
+      <a href="/docs/introduction" class="btn btn-ghost">Explore components</a>
+    </div>
+  </main>
+</SiteLayout>
