@@ -1,42 +1,20 @@
-﻿import Link from "next/link";
-import Image from "next/image";
-import type { Metadata } from "next";
 import { ArrowRight, Check, Copy, Palette, ShieldCheck } from "lucide-react";
 import Button from "@registry/components/react/forms/button";
 import Badge from "@registry/components/react/data-display/badge";
 import { Card } from "@registry/components/react/data-display/card";
 import { MockupCode } from "@registry/components/react/data-display/mockup";
-import DaisyuiLogo from "../../public/logos/daisyui.svg";
-import SolidjsLogo from "../../public/logos/solidjs.webp";
-import ReactLogo from "../../public/logos/react.svg";
 import { BlockThumbnail } from "@/components/blocks/block-thumbnail";
 import { blockCategories } from "@/lib/blocks";
 
-const TITLE = "daisyUI Components for React and SolidJS";
-const DESCRIPTION =
+export const TITLE = "daisyUI Components for React and SolidJS";
+export const DESCRIPTION =
   "Free daisyUI components for React and SolidJS. Add typed daisyUI 5 components with one command: the CLI detects your framework. Plus ready-made page blocks for both. Tailwind CSS 4, TypeScript, MIT licensed.";
-
-export const metadata: Metadata = {
-  title: { absolute: `${TITLE} | jsx-daisyui` },
-  description: DESCRIPTION,
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: "jsx-daisyui",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
-};
 
 const COMPONENT_COUNT = 60;
 const blockTotal = blockCategories.reduce((sum, c) => sum + c.blocks.length, 0);
 const featuredBlocks = ["hero", "features", "pricing", "testimonials", "faq", "footer"]
   .map((slug) => blockCategories.find((c) => c.slug === slug))
   .filter((c): c is (typeof blockCategories)[number] => Boolean(c));
-const heroBlocks = featuredBlocks.filter((c) => ["hero", "pricing", "footer"].includes(c.slug));
 
 const heroPoints = [
   `${COMPONENT_COUNT} components for React and SolidJS, with a typed prop for every daisyUI variant`,
@@ -98,7 +76,7 @@ const faqs = [
   },
 ];
 
-const jsonLd = {
+export const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -130,29 +108,26 @@ const jsonLd = {
 const inlineLogo = "inline-block size-[0.85em] align-[-0.1em] mx-[0.08em]";
 const section = "container mx-auto max-w-7xl px-4 md:px-2";
 
-export default function Home() {
+/** Static: rendered at build time, ships no JavaScript. */
+export default function HomePage() {
   return (
     <main className="bg-base-100">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       {/* Hero: copy on the left, a live example card on the right from lg up */}
       <section className="md:px-4">
         <div className={`${section} grid items-center gap-12 py-12 md:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24`}>
           <div className="flex flex-col items-start">
-            <Link href="/docs/solid/button" className="mb-6">
+            <a href="/docs/solid/button" className="mb-6">
               <Badge variant="outline" className="gap-1.5 py-3 hover:border-base-content/30">
-                <Image src={SolidjsLogo} alt="" width={14} height={14} className="size-3.5" />
+                <img src="/logos/solidjs.webp" alt="" width={14} height={14} className="size-3.5" />
                 New: SolidJS components <ArrowRight className="size-3.5" />
               </Badge>
-            </Link>
+            </a>
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl">
-              <Image src={DaisyuiLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
+              <img src="/logos/daisyui.svg" alt="" width={64} height={64} className={inlineLogo} />
               daisyUI components for{" "}
-              <Image src={ReactLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
+              <img src="/logos/react.svg" alt="" width={64} height={64} className={inlineLogo} />
               React and{" "}
-              <Image src={SolidjsLogo} alt="" width={64} height={64} loading="eager" className={inlineLogo} />
+              <img src="/logos/solidjs.webp" alt="" width={64} height={64} className={inlineLogo} />
               SolidJS
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-base-content/70 md:mt-6">
@@ -170,23 +145,23 @@ export default function Home() {
               ))}
             </ul>
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link href="/docs/introduction">
+              <a href="/docs/introduction">
                 <Button size="lg" color="primary" className="w-full sm:w-auto">
                   Explore {COMPONENT_COUNT} components <ArrowRight className="size-4" />
                 </Button>
-              </Link>
-              <Link href="/blocks">
+              </a>
+              <a href="/blocks">
                 <Button size="lg" variant="ghost" className="w-full border-base-300 sm:w-auto sm:border-transparent">
                   Browse blocks
                 </Button>
-              </Link>
+              </a>
             </div>
           </div>
 
           <Card variant="border" className="w-full min-w-0 border-base-300 bg-base-200">
             <Card.Body className="gap-6 p-5 sm:p-7">
               <div>
-                <p className="mb-3 text-sm font-medium text-base-content/60">1. Add a component</p>
+                <p className="mb-3 text-sm font-medium text-base-content/70">1. Add a component</p>
                 <MockupCode className="bg-neutral text-neutral-content">
                   <MockupCode.Line prefix="$">npx jsx-daisyui add button</MockupCode.Line>
                   <MockupCode.Line prefix=">" className="text-success">
@@ -195,33 +170,24 @@ export default function Home() {
                 </MockupCode>
               </div>
               <div>
-                <p className="mb-3 flex items-center gap-2 text-sm font-medium text-base-content/60">
+                <p className="mb-3 flex items-center gap-2 text-sm font-medium text-base-content/70">
                   2. Use it with typed props
                   <HandDrawnArrow className="hidden h-5 w-8 rotate-12 sm:block" />
                 </p>
-                <div className="flex flex-wrap gap-2 rounded-box bg-base-100 p-4">
-                  <Button color="primary">Primary</Button>
-                  <Button color="secondary" variant="soft">
-                    Soft
-                  </Button>
-                  <Button variant="outline">Outline</Button>
-                  <Button variant="ghost">Ghost</Button>
+                <div className="overflow-hidden rounded-box border border-base-300 bg-base-100">
+                  <MockupCode className="rounded-none bg-neutral text-xs text-neutral-content sm:text-sm">
+                    <MockupCode.Line prefix="1">{'<Button color="primary">Save</Button>'}</MockupCode.Line>
+                    <MockupCode.Line prefix="2">{'<Button variant="soft">Share</Button>'}</MockupCode.Line>
+                    <MockupCode.Line prefix="3">{'<Button variant="dash">Edit</Button>'}</MockupCode.Line>
+                    <MockupCode.Line prefix="4">{"<Button loading>Saving</Button>"}</MockupCode.Line>
+                  </MockupCode>
+                  <div className="flex flex-wrap gap-2 p-5">
+                    <Button color="primary">Save</Button>
+                    <Button variant="soft">Share</Button>
+                    <Button variant="dash">Edit</Button>
+                    <Button loading>Saving</Button>
+                  </div>
                 </div>
-              </div>
-              <div>
-                <p className="mb-3 text-sm font-medium text-base-content/60">3. Or paste a whole section</p>
-                <ul className="grid grid-cols-3 gap-3">
-                  {heroBlocks.map((category) => (
-                    <li key={category.slug}>
-                      <Link href={`/blocks/${category.slug}`} className="group block">
-                        <div className="overflow-hidden rounded-box border border-base-300 bg-base-100 transition-colors group-hover:border-base-content/25">
-                          <BlockThumbnail slug={category.slug} />
-                        </div>
-                        <p className="mt-2 text-sm">{category.title}</p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
               </div>
             </Card.Body>
           </Card>
@@ -261,26 +227,26 @@ export default function Home() {
                 page fits together.
               </p>
             </div>
-            <Link href="/blocks" className="-ms-4 md:ms-0">
+            <a href="/blocks" className="-ms-4 md:ms-0">
               <Button variant="ghost">
                 See all {blockCategories.length} categories <ArrowRight className="size-4" />
               </Button>
-            </Link>
+            </a>
           </div>
           <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {featuredBlocks.map((category) => (
               <li key={category.slug}>
-                <Link href={`/blocks/${category.slug}`} className="group block">
+                <a href={`/blocks/${category.slug}`} className="group block">
                   <div className="overflow-hidden rounded-box border border-base-300 transition-colors group-hover:border-base-content/25">
                     <BlockThumbnail slug={category.slug} />
                   </div>
                   <p className="mt-3 font-medium">
                     {category.title}{" "}
-                    <span className="text-base-content/50 tabular-nums">
+                    <span className="text-base-content/70 tabular-nums">
                       {category.blocks.length}
                     </span>
                   </p>
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
@@ -312,16 +278,16 @@ export default function Home() {
             Free daisyUI components for React and SolidJS. Open source under the MIT license.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/docs/installation">
+            <a href="/docs/installation">
               <Button size="lg" color="primary">
                 Add your first component <ArrowRight className="size-4" />
               </Button>
-            </Link>
-            <Link href="/blocks">
+            </a>
+            <a href="/blocks">
               <Button size="lg" variant="ghost">
                 Browse blocks
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </section>
