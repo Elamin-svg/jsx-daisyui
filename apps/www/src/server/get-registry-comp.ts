@@ -1,28 +1,39 @@
-import path from "path";
-import fs from "fs";
-import { registry as reactRegistry } from "@/../../registry/components/react/index";
-import { registry as solidRegistry } from "@/../../registry/components/solid/index";
+import { registry as reactRegistry } from "../../../../registry/components/react/index";
+import { registry as solidRegistry } from "../../../../registry/components/solid/index";
 import type { Framework } from "@/lib/framework";
 
-const registries = { react: reactRegistry, solid: solidRegistry };
+type RegistryEntry = {
+  file: string;
+  dependencies: string[];
+  registryDependencies?: string[];
+  isClient?: boolean;
+};
+
+const registries: Record<Framework, Record<string, RegistryEntry>> = {
+  react: reactRegistry,
+  solid: solidRegistry,
+};
+
+const ROOT = "../../../../registry/components";
+
+// Bundled at build time, so the API needs no file access at runtime.
+const files = import.meta.glob<string>(
+  [
+    "../../../../registry/components/{react,solid}/**/*.tsx",
+    "!../../../../registry/components/**/*.test.tsx",
+  ],
+  { query: "?raw", import: "default", eager: true },
+);
 
 export function getRegistryComponent(name: string, framework: Framework = "react") {
-  const component = name ? (registries[framework] as Record<string, any>)[name] : null;
-  if (!component) return null;
+  const registry = registries[framework];
+  if (!Object.hasOwn(registry, name)) return null;
+  const component = registry[name];
 
-  const filePath = path.join(
-    process.cwd(),
-    `../../registry/components/${framework}`,
-    component.file,
-  );
-  let source: string;
-  try {
-    source = fs.readFileSync(filePath, "utf-8");
-  } catch {
-    return null;
-  }
+  let source = files[`${ROOT}/${framework}/${component.file}`];
+  if (!source) return null;
 
-  const registryDependencies: string[] = component.registryDependencies ?? [];
+  const registryDependencies = component.registryDependencies ?? [];
 
   // In the registry a component imports another as "../swap"; installed side
   // by side in components/ui it becomes "./swap".
@@ -32,9 +43,9 @@ export function getRegistryComponent(name: string, framework: Framework = "react
 
   return {
     source,
-    dependencies: component.dependencies as string[],
+    dependencies: component.dependencies,
     registryDependencies,
-    isClient: component.isClient as boolean | undefined,
+    isClient: component.isClient,
     framework,
   };
 }
