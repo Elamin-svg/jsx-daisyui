@@ -1,0 +1,9 @@
+---
+import HomePage, { DESCRIPTION, TITLE, jsonLd } from "@/components/home/home-page";
+import SiteLayout from "@/layouts/site-layout.astro";
+---
+
+<SiteLayout title={TITLE} description={DESCRIPTION} canonical="/">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <HomePage />
+</SiteLayout>
