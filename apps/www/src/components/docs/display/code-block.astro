@@ -1,0 +1,11 @@
+---
+import type { ComponentProps } from "react";
+import { highlight } from "@/lib/highlight";
+import { CodeBlock } from "./code-block";
+
+type Props = Omit<ComponentProps<typeof CodeBlock>, "html">;
+
+const html = await highlight(Astro.props.code, Astro.props.lang);
+---
+
+<CodeBlock client:visible {...Astro.props} html={html} />

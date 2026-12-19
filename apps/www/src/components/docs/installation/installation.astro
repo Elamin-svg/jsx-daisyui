@@ -1,0 +1,16 @@
+---
+import { parseDocPath } from "@/lib/framework";
+import { highlight } from "@/lib/highlight";
+import { getRegistryComponent } from "@/server/get-registry-comp";
+import { InstallationClient } from "./installation-client";
+
+type Props = { name: string };
+
+const { name } = Astro.props;
+const { framework } = parseDocPath(Astro.url.pathname);
+const component = getRegistryComponent(name, framework);
+if (!component) throw new Error(`<Installation name="${name}" />: not in registry/components/${framework}/index.ts`);
+const html = await highlight(component.source);
+---
+
+<InstallationClient client:visible name={name} source={component.source} html={html} />
