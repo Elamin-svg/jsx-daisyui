@@ -1,0 +1,15 @@
+---
+import DocPage from "@/components/docs/doc-page.astro";
+import { docs, type Doc } from "@/lib/docs";
+
+export function getStaticPaths() {
+  return docs.map((doc) => ({
+    params: { id: doc.slug.replace("/docs/", "") },
+    props: { doc },
+  }));
+}
+
+type Props = { doc: Doc };
+---
+
+<DocPage doc={Astro.props.doc} framework="react" />
