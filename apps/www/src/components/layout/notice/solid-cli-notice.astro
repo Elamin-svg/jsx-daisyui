@@ -1,0 +1,16 @@
+---
+import { Info } from "lucide-react";
+
+/**
+ * Site-wide notice: the CLI release with SolidJS support is not on npm yet,
+ * so SolidJS components have to be copied by hand for now.
+ */
+---
+
+<div role="alert" class="alert rounded-none border-0 bg-primary text-primary-content text-sm px-4 py-2.5 gap-2">
+  <Info className="size-4 shrink-0" aria-hidden="true" />
+  <p>
+    <span class="font-semibold">Heads up:</span> the CLI can't add SolidJS
+    components yet due to an npm issue. For now, copy the code from the <span class="font-semibold">Manually</span> tab.
+  </p>
+</div>

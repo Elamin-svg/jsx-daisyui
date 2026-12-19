@@ -1,0 +1,113 @@
+---
+import { Font } from "astro:assets";
+import Analytics from "@vercel/analytics/astro";
+import { Toaster } from "@registry/components/react/feedback/toast";
+import "@/styles/globals.css";
+
+export type Props = {
+  /** Page title; " | jsx-daisyui" is appended. */
+  title?: string;
+  description?: string;
+  /** Path of the page, e.g. "/blocks". Sets the canonical URL and og:url. */
+  canonical?: string;
+  /** Description for link previews when it differs from `description`. */
+  ogDescription?: string;
+  noindex?: boolean;
+};
+
+const SITE_NAME = "jsx-daisyui";
+const KEYWORDS = [
+  "daisyUI components",
+  "daisyUI React",
+  "React daisyUI",
+  "daisyUI SolidJS",
+  "SolidJS daisyUI",
+  "SolidJS components",
+  "SolidJS UI library",
+  "daisyUI blocks",
+  "daisyUI templates",
+  "daisyUI landing page",
+  "daisyUI v5",
+  "Tailwind CSS blocks",
+  "Tailwind CSS components",
+  "Tailwind CSS v4",
+  "React component library",
+  "SolidJS component library",
+  "React UI blocks",
+  "SolidJS UI blocks",
+  "copy paste React components",
+  "shadcn alternative",
+  "TypeScript components",
+];
+
+const {
+  title = "daisyUI Components for React and SolidJS",
+  description = "Free daisyUI components for React and SolidJS: typed UI components built on daisyUI 5, Tailwind CSS 4 and TypeScript, added with one command, plus ready-made page blocks for React and SolidJS. Open source, MIT licensed.",
+  canonical,
+  ogDescription = description,
+  noindex = false,
+} = Astro.props;
+
+// Without a trailing slash, also for the home page.
+const url = canonical && new URL(canonical, Astro.site).href.replace(/\/$/, "");
+const image = new URL("/logos/jsx-daisyui.png", Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dim" class="h-full antialiased" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // No saved theme: follow the system, dim for dark and light for light.
+      (function () {
+        const root = document.documentElement;
+        const dark = matchMedia("(prefers-color-scheme: dark)");
+        function apply(element) {
+          element.setAttribute(
+            "data-theme",
+            localStorage.getItem("theme") || (dark.matches ? "dim" : "light"),
+          );
+        }
+        apply(root);
+        dark.addEventListener("change", function () {
+          apply(root);
+        });
+        // Client-side navigation replaces the attributes on <html>, so set the
+        // theme on the new page before it is shown.
+        document.addEventListener("astro:before-swap", function (event) {
+          apply(event.newDocument.documentElement);
+        });
+      })();
+    </script>
+    <title>{`${title} | ${SITE_NAME}`}</title>
+    <meta name="description" content={description} />
+    <meta name="application-name" content={SITE_NAME} />
+    <meta name="author" content="Elamin-svg" />
+    <link rel="author" href="https://github.com/Elamin-svg" />
+    <meta name="creator" content="Elamin-svg" />
+    <meta name="keywords" content={KEYWORDS.join(",")} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {url && <link rel="canonical" href={url} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={ogDescription} />
+    {url && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content="jsx-daisyui logo" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={image} />
+    <Font cssVariable="--font-outfit" preload />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <slot />
+    <Toaster client:idle transition:persist />
+    <Analytics />
+  </body>
+</html>

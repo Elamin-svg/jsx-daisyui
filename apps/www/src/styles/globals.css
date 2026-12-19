@@ -15,7 +15,7 @@
   overflow: hidden;
 }
 
-/* Syntax colors for code previews (see src/lib/code-theme.ts), derived from
+/* Syntax colors for code previews (see src/lib/highlight.ts), derived from
    the active daisyUI theme. Mixing with base-content keeps them readable on
    base-100 in light and dark themes alike. */
 :root,
@@ -29,8 +29,8 @@
   --shiki-token-constant: color-mix(in oklab, var(--color-info) 60%, var(--color-base-content));
   --shiki-token-parameter: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-content));
   --shiki-token-link: color-mix(in oklab, var(--color-info) 60%, var(--color-base-content));
-  --shiki-token-punctuation: color-mix(in oklab, var(--color-base-content) 65%, transparent);
-  --shiki-token-comment: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  --shiki-token-punctuation: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+  --shiki-token-comment: color-mix(in oklab, var(--color-base-content) 70%, transparent);
   --shiki-token-inserted: var(--color-success);
   --shiki-token-deleted: var(--color-error);
   --shiki-token-changed: var(--color-warning);
@@ -40,4 +40,37 @@
   .badge-neutral {
     @apply bg-base-300 text-base-content;
   }
+}
+
+html {
+  font-family: var(--font-outfit);
+}
+
+/* Loading bar for client-side navigation (see navigation-progress.astro). */
+#navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  /* The bar lies on the primary-colored notice. */
+  background: var(--color-primary-content);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out 150ms;
+}
+
+/* Runs towards 90% while loading, then jumps to the end and fades out. */
+#navigation-progress[data-state="loading"] {
+  transform: scaleX(0.9);
+  opacity: 1;
+  transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);
+}
+
+#navigation-progress[data-state="done"] {
+  transform: scaleX(1);
+  transition:
+    transform 150ms ease-out,
+    opacity 200ms ease-out 150ms;
 }
