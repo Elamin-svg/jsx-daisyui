@@ -12,9 +12,7 @@ Set up daisyUI v5 and Tailwind CSS v4 in your project first. Follow the <Link hr
 
 Once daisyUI is set up, just run the CLI for any component you want:
 
-```bash
-npx jsx-daisyui add button
-```
+<CodeBlock code="npx jsx-daisyui add button" label="bash" lang="bash" />
 
 This copies the component into your `components/ui/` folder and installs any dependencies it needs.
 
@@ -22,16 +20,10 @@ The CLI reads your `package.json` to pick the React or SolidJS version: Next.js,
 
 If a project uses both React and SolidJS, choose one:
 
-```bash
-npx jsx-daisyui add button --framework=solid
-```
+<CodeBlock code="npx jsx-daisyui add button --framework=solid" label="bash" lang="bash" />
 
 ---
 
 ## Next Steps
 
-<NextLink href="theming">
-  <Button size="sm" className="mt-3">
-    Theming <ArrowRight className="size-4 inline-flex" />
-  </Button>
-</NextLink>
+<NextLink href="/docs/theming" label="Theming" />
