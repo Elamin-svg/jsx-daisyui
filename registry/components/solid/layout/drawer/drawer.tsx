@@ -80,7 +80,6 @@ function DrawerRoot(props: DrawerProps) {
       }}
     >
       <div
-        aria-expanded={local.open}
         class={drawerVariants({
           end: local.end,
           class: local.class,
@@ -92,6 +91,8 @@ function DrawerRoot(props: DrawerProps) {
           class="drawer-toggle"
           checked={local.open}
           readOnly
+          tabIndex={-1}
+          aria-hidden="true"
         />
         {local.children}
       </div>
