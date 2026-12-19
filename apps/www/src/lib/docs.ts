@@ -43,7 +43,7 @@ export const docs: Doc[] = [
   {
     title: "Theming",
     description:
-      "Customize colors, fonts, and styles to match your brand with daisyUI's theming system.",
+      "Use any of the 35 daisyUI themes or your own with jsx-daisyui components, and style single components with Tailwind classes.",
     slug: "/docs/theming",
     group: "get-started",
   },
@@ -469,7 +469,7 @@ export const docs: Doc[] = [
   {
     title: "Theme Controller",
     description:
-      "A UI control for switching between DaisyUI's default light and dark themes and persisting the preference.",
+      "A button that switches the page between daisyUI's light and dark themes, with an animated sun and moon icon.",
     slug: "/docs/theme-controller",
     group: "effects",
   },
@@ -527,7 +527,6 @@ export const getLastDocsByGroupSlug = (currentSlug: string): Doc | null => {
   if (currentItemIndex === 0) {
     // If it's the last item in the current group, move to the first item of the next group
     const lastGroup = docsByGroup[docIndex - 1];
-    console.log(lastGroup);
     return lastGroup ? lastGroup.items[lastGroup.items.length - 1] : null;
   }
 

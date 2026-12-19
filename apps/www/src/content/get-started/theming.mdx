@@ -1,63 +1,79 @@
-# Theming
+export const enableThemes = `@import "tailwindcss";
 
-daisyUI JSX uses daisyUI v5 under the hood. The docs site ships DaisyUI's default `light` and `dark` themes.
+@plugin "daisyui" {
+  themes: all;
+}
 
----
+/* Or only some, with a default for light and dark mode: */
+/* themes: light --default, dim --prefersdark, cupcake; */`;
 
-## Using daisyUI themes
+export const chooseTheme = `<html data-theme="cupcake">
+  <!-- All components use the cupcake theme -->
+</html>`;
 
-Set the `data-theme` attribute on your root element:
-
-<CodeBlock
-  code={`export default function App() {
-  return (
-    <html data-theme="dark">
-      {/* All components will use the dark theme */}
-    </html>
-  );
-}`}
-  label="app.tsx"
-/>
-
-The docs site uses DaisyUI's default `light` and `dark` themes. When you use the components in your own project, any built-in DaisyUI theme will work fine.
-
-The full list of built-in themes is at [daisyui.com/docs/themes](https://daisyui.com/docs/themes).
-
----
-
-## Docs site
-
-The docs site previews components in light and dark mode only. The library does not ship custom themes.
-
----
-
-## Component-level styling
-
-Every component accepts a `className` prop. Pass any Tailwind or daisyUI class directly:
-
-<CodeBlock
-  code={`import { Button } from "@/components/ui/button";
+export const styleComponent = `import Button from "@/components/ui/button";
 
 export default function App() {
   return (
-    <Button className="btn-secondary">
+    <Button color="primary" className="rounded-full px-8">
       Styled Button
     </Button>
   );
-}`}
-  label="app.tsx"
-/>
+}`;
+
+# Theming
+
+jsx-daisyui components only use daisyUI's semantic colors, such as `primary` and `base-100`. They follow whatever daisyUI theme is active: the 35 built-in ones or your own.
 
 ---
 
-## Learn more
+## Enable themes
 
-<NextLink
-  className="text-base-content/70"
-  href="https://daisyui.com/docs/themes"
->
-  https://daisyui.com/docs/themes
-</NextLink>
-<NextLink className="text-base-content/70" href="https://daisyui.com">
-  https://daisyui.com
-</NextLink>
+daisyUI turns on `light` and `dark` by default. Turn on the others in your CSS file, either all of them or just the ones you need:
+
+<CodeBlock
+  code={enableThemes}
+  label="globals.css"
+  lang="css"
+/>
+
+All built-in themes are listed at [daisyui.com/docs/themes](https://daisyui.com/docs/themes).
+
+---
+
+## Choose a theme
+
+Set `data-theme` on the root element. Every component below it uses that theme:
+
+<CodeBlock
+  code={chooseTheme}
+  label="index.html"
+  lang="html"
+/>
+
+Without `data-theme`, daisyUI uses your default theme and switches to the `--prefersdark` theme when the system is in dark mode. You can also put `data-theme` on a single element to give one section its own theme.
+
+To let visitors switch between light and dark, add the [Theme Controller](/docs/theme-controller).
+
+---
+
+## Preview themes on this site
+
+The theme picker in the navbar, or in the menu on phones, switches this site between all 35 themes. Every component and block preview follows, so you can check how they look before you copy the code. Until you pick one, the site follows your system with `light` or `dim`.
+
+---
+
+## Your own theme
+
+Add a theme with daisyUI's theme plugin and the components pick it up like a built-in one. daisyUI's [theme generator](https://daisyui.com/theme-generator/) writes the CSS for you.
+
+---
+
+## Style a single component
+
+Every component accepts extra Tailwind or daisyUI classes, through `className` in React and `class` in SolidJS:
+
+<CodeBlock
+  code={styleComponent}
+  label="app.tsx"
+/>
