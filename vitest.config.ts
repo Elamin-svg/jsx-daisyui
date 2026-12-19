@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        // matches @/ (local Next.js alias) but NOT @scope/package imports
+        // matches @/ (local website alias) but NOT @scope/package imports
         find: /^@\//,
         replacement: resolve(process.cwd(), "apps/www") + "/",
       },

@@ -1,38 +1,44 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import fs from "fs";
+import { describe, it, expect } from "vitest";
 import { getRegistryComponent } from "../../apps/www/src/server/get-registry-comp.js";
-
-// Intercept all file reads — we never want to touch the real filesystem here
-beforeEach(() => {
-  vi.spyOn(fs, "readFileSync").mockReturnValue("export default Button;" as any);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+import { registry } from "../../registry/components/react/index.js";
+import { registry as solidRegistry } from "../../registry/components/solid/index.js";
 
 describe("getRegistryComponent", () => {
   it("returns source, dependencies, and isClient for a known component", () => {
     const result = getRegistryComponent("button");
 
     expect(result).not.toBeNull();
-    expect(result?.source).toBe("export default Button;");
+    expect(result?.source).toContain("export default Button;");
     expect(Array.isArray(result?.dependencies)).toBe(true);
     expect(typeof result?.isClient).toBe("boolean");
   });
 
-  it("returns null for an unknown component name", () => {
-    const result = getRegistryComponent("does-not-exist");
-    expect(result).toBeNull();
+  it("finds a source file for every registry entry", () => {
+    for (const name of Object.keys(registry)) {
+      expect(getRegistryComponent(name)?.source, name).toBeTruthy();
+    }
   });
 
-  it("returns null when the component file cannot be read", () => {
-    vi.spyOn(fs, "readFileSync").mockImplementation(() => {
-      throw new Error("ENOENT: no such file or directory");
-    });
+  it("returns the SolidJS version when asked for it", () => {
+    for (const name of Object.keys(solidRegistry)) {
+      expect(getRegistryComponent(name, "solid")?.source, name).toBeTruthy();
+    }
+    expect(getRegistryComponent("button", "solid")?.source).toContain("solid-js");
+    expect(getRegistryComponent("button")?.framework).toBe("react");
+  });
 
-    const result = getRegistryComponent("button");
-    expect(result).toBeNull();
+  it("points registry dependencies at sibling files", () => {
+    for (const name of Object.keys(registry)) {
+      const component = getRegistryComponent(name);
+      for (const dep of component?.registryDependencies ?? []) {
+        expect(component?.source, name).not.toContain(`from "../${dep}"`);
+      }
+    }
+  });
+
+  it("returns null for an unknown component name", () => {
+    expect(getRegistryComponent("does-not-exist")).toBeNull();
+    expect(getRegistryComponent("toString")).toBeNull();
   });
 
   it("returns the correct dependency list for a known component", () => {
