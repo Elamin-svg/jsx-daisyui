@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /preview/
+
+Host: https://jsx-daisyui.com
+Sitemap: https://jsx-daisyui.com/sitemap.xml
