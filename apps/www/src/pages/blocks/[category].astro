@@ -1,0 +1,98 @@
+---
+import Preview from "@/components/docs/display/preview.astro";
+import SiteLayout from "@/layouts/site-layout.astro";
+import { blockCategories, getBlockComponents, type BlockCategory } from "@/lib/blocks";
+import { sources } from "@registry/previews/react/__sources__";
+
+export function getStaticPaths() {
+  return blockCategories.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }));
+}
+
+type Props = { category: BlockCategory };
+
+const { category } = Astro.props;
+---
+
+<SiteLayout
+  title={`daisyUI ${category.keyword} blocks for React and SolidJS`}
+  description={`${category.blocks.length} free daisyUI ${category.keyword} blocks for React and SolidJS, built with Tailwind CSS. ${category.description} Preview them live and copy the code.`}
+  canonical={`/blocks/${category.slug}`}
+>
+  <main class="container mx-auto max-w-7xl px-4 py-12 md:px-8">
+    <nav aria-label="Breadcrumb" class="breadcrumbs text-sm">
+      <ul>
+        <li>
+          <a href="/blocks">Blocks</a>
+        </li>
+        <li aria-current="page">{category.title}</li>
+      </ul>
+    </nav>
+
+    <header class="mt-2 max-w-2xl">
+      <h1 class="text-4xl font-bold tracking-tight">
+        daisyUI {category.keyword} blocks
+      </h1>
+      <p class="mt-3 text-lg text-pretty text-base-content/70">
+        {category.description} {category.blocks.length} free blocks for React and SolidJS,
+        built with daisyUI 5 and Tailwind CSS 4. Preview each one, copy the
+        code and install the components it uses.
+      </p>
+    </header>
+
+    <nav aria-label="Block categories" class="-mx-4 mt-8 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <ul class="flex w-max gap-2 md:w-auto md:flex-wrap">
+        {blockCategories.map((item) => {
+          const active = item.slug === category.slug;
+          return (
+            <li>
+              <a
+                href={`/blocks/${item.slug}`}
+                aria-current={active ? "page" : undefined}
+                class={`btn btn-sm font-normal ${active ? "btn-primary" : "btn-ghost border border-base-300"}`}
+              >
+                {item.title}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    <div class="mt-12 flex flex-col gap-16">
+      {category.blocks.map((block) => {
+        const components = getBlockComponents(sources[block.name]);
+        return (
+          <section
+            id={block.name}
+            aria-labelledby={`${block.name}-title`}
+            class="scroll-mt-24"
+          >
+            <h2 id={`${block.name}-title`} class="text-2xl font-semibold tracking-tight">
+              {block.title}
+            </h2>
+            <p class="mt-1 text-base-content/70">{block.description}</p>
+
+            <Preview name={block.name} label={block.name} layout="block" className="mb-4 max-w-none" />
+
+            {components.length > 0 && (
+              <p class="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-base-content/70">
+                <span class="mr-1">Components used:</span>
+                {components.map((component) => (
+                  <a
+                    href={`/docs/${component}`}
+                    class="badge badge-ghost hover:badge-primary"
+                  >
+                    {component}
+                  </a>
+                ))}
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  </main>
+</SiteLayout>

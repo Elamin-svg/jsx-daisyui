@@ -1,0 +1,19 @@
+---
+import { BlockFrameContent } from "@/components/blocks/block-frame-content";
+import BaseLayout from "@/layouts/base-layout.astro";
+import { blockCategories } from "@/lib/blocks";
+
+/**
+ * A single block without the site chrome. The block pages load this in an
+ * iframe, so the block's breakpoints follow the preview width, not the window.
+ */
+export function getStaticPaths() {
+  return blockCategories.flatMap((category) =>
+    category.blocks.map((block) => ({ params: { name: block.name } })),
+  );
+}
+---
+
+<BaseLayout noindex>
+  <BlockFrameContent client:load name={Astro.params.name} />
+</BaseLayout>

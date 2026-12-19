@@ -1,5 +1,3 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlockSkeleton } from "@/components/blocks/block-skeleton";
 
@@ -44,7 +42,7 @@ export function BlockFrame({
   const sendTheme = useCallback(() => {
     const target = iframeRef.current?.contentWindow;
     if (!target) return;
-    const theme = document.documentElement.getAttribute("data-theme") ?? "dark";
+    const theme = document.documentElement.getAttribute("data-theme") ?? "dim";
     const message: BlockFrameMessage = { type: BLOCK_FRAME_MESSAGE.theme, theme };
     target.postMessage(message, window.location.origin);
   }, []);

@@ -1,5 +1,3 @@
-"use client";
-
 import { Suspense, useEffect, useRef } from "react";
 import { registry } from "@registry/previews/react/__index__";
 import { BlockSkeleton } from "@/components/blocks/block-skeleton";
