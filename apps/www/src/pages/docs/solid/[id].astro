@@ -1,0 +1,15 @@
+---
+import DocPage from "@/components/docs/doc-page.astro";
+import { docs, type Doc } from "@/lib/docs";
+import { solidDocIds } from "@/lib/framework";
+
+export function getStaticPaths() {
+  return docs
+    .map((doc) => ({ params: { id: doc.slug.replace("/docs/", "") }, props: { doc } }))
+    .filter(({ params }) => solidDocIds.has(params.id));
+}
+
+type Props = { doc: Doc };
+---
+
+<DocPage doc={Astro.props.doc} framework="solid" />

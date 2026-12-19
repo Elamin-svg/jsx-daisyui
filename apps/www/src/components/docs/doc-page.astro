@@ -1,0 +1,54 @@
+---
+import type { MDXInstance } from "astro";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import DocsLayout from "@/layouts/docs-layout.astro";
+import { getLastDocsByGroupSlug, getNextDocsByGroupSlug, type Doc } from "@/lib/docs";
+import { docHref, type Framework } from "@/lib/framework";
+import { mdxComponents } from "./mdx/components";
+
+/** A docs page in its React or SolidJS version. */
+type Props = { doc: Doc; framework: Framework };
+
+const { doc, framework } = Astro.props;
+const idOf = (slug: string) => slug.replace("/docs/", "");
+const id = idOf(doc.slug);
+
+const pages = import.meta.glob<MDXInstance<Record<string, unknown>>>("../../content/**/*.mdx");
+const load = pages[`../../content/${doc.group}/${id}.mdx`];
+if (!load) throw new Error(`src/lib/docs.ts lists ${doc.slug}, but src/content/${doc.group}/${id}.mdx is missing`);
+const { Content } = await load();
+
+const previous = getLastDocsByGroupSlug(doc.slug);
+const next = getNextDocsByGroupSlug(doc.slug);
+
+const label = framework === "solid" ? "SolidJS" : "React";
+const isGuide = doc.group === "get-started";
+const title = isGuide
+  ? `${doc.title}: daisyUI Components for ${label}`
+  : `${label} ${doc.title} Component for daisyUI`;
+const description = isGuide
+  ? doc.description
+  : `${doc.description} A typed daisyUI ${doc.title.toLowerCase()} component for ${label} and Tailwind CSS that you copy into your project.`;
+---
+
+<DocsLayout title={title} description={description} canonical={docHref(id, framework)}>
+  <main class="max-w-4xl">
+    <Content components={mdxComponents} />
+    <div class="w-full justify-between flex items-center pt-4">
+      {
+        previous && (
+          <a href={docHref(idOf(previous.slug), framework)} class="btn btn-sm">
+            <ArrowLeft className="size-3.5" /> {previous.title}
+          </a>
+        )
+      }
+      {
+        next && (
+          <a href={docHref(idOf(next.slug), framework)} class="btn btn-sm">
+            {next.title} <ArrowRight className="size-3.5" />
+          </a>
+        )
+      }
+    </div>
+  </main>
+</DocsLayout>

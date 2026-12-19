@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, memo } from "react";
 import { Copy, Check } from "lucide-react";
 import Button from "@registry/components/react/forms/button";
@@ -37,7 +35,7 @@ function CommandBlockComponent({ name }: Props) {
           {MANAGERS.map((m) => (
             <button
               key={m}
-              className={`tab text-sm ${manager === m ? activeClass : ""}`}
+              className={`tab text-sm ${manager === m ? activeClass : "text-base-content/70!"}`}
               onClick={() => setManager(m)}
             >
               {m}
@@ -47,6 +45,7 @@ function CommandBlockComponent({ name }: Props) {
         <Button
           className="ml-auto size-fit p-1.5 text-base-content/80"
           variant="ghost"
+          aria-label={copied ? "Command copied" : "Copy command"}
           onClick={handleCopy}
         >
           {copied ? (

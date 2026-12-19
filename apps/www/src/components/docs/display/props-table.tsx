@@ -16,7 +16,7 @@ export function PropsTable({ data }: { data: PropDef[] }) {
     <div className="overflow-x-auto mb-6 mt-3 border border-base-content/10 rounded-box">
       <Table className="w-full">
         <thead>
-          <tr className="bg-base-200/50">
+          <tr className="bg-base-200/50 text-base-content/80">
             <th>Prop</th>
             <th>Type</th>
             <th>Default</th>
@@ -40,7 +40,7 @@ export function PropsTable({ data }: { data: PropDef[] }) {
                     {prop.default}
                   </code>
                 ) : (
-                  <span className="text-base-content/40">-</span>
+                  <span className="text-base-content/70">-</span>
                 )}
               </td>
               <td className="text-sm text-base-content/80">
