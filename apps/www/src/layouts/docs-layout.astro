@@ -1,0 +1,16 @@
+---
+import type { ComponentProps } from "astro/types";
+import Sidebar from "@/components/layout/sidebar/sidebar.astro";
+import SiteLayout from "./site-layout.astro";
+
+type Props = ComponentProps<typeof SiteLayout>;
+---
+
+<SiteLayout {...Astro.props}>
+  <div class="flex min-h-screen relative mx-auto container max-w-7xl w-full">
+    <Sidebar />
+    <section class="flex-1 container mx-auto md:ml-56 lg:ml-78 w-full py-6 px-4 pt-12 xl:p-12">
+      <slot />
+    </section>
+  </div>
+</SiteLayout>

@@ -1,0 +1,28 @@
+---
+import type { ComponentProps } from "astro/types";
+import { ClientRouter } from "astro:transitions";
+import Footer from "@/components/layout/footer/footer.astro";
+import Navbar from "@/components/layout/navbar/navbar.astro";
+import NavigationProgress from "@/components/layout/navigation-progress.astro";
+import SolidCliNotice from "@/components/layout/notice/solid-cli-notice.astro";
+import BaseLayout from "./base-layout.astro";
+
+/** Page with the navbar and footer. Block previews use BaseLayout directly. */
+type Props = ComponentProps<typeof BaseLayout>;
+---
+
+<BaseLayout {...Astro.props}>
+  <Fragment slot="head">
+    {/* Client-side navigation. Not in BaseLayout, so block iframes go without. */}
+    <ClientRouter />
+    <NavigationProgress />
+    <slot name="head" />
+  </Fragment>
+  {/* Notice and navbar stay pinned together; content flows below them. */}
+  <div class="sticky top-0 z-10">
+    <SolidCliNotice />
+    <Navbar />
+  </div>
+  <slot />
+  <Footer />
+</BaseLayout>

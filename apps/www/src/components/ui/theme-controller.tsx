@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Dropdown } from "@registry/components/react/forms/dropdown";
@@ -34,13 +32,13 @@ export default function ThemeController({
 }: {
   align?: "start" | "end";
 }) {
-  const [current, setCurrent] = useState<string>("dark");
+  const [current, setCurrent] = useState<string>("dim");
 
   // Read the theme from <html> and follow changes, so every picker (navbar
   // and mobile drawer) shows the same one.
   useEffect(() => {
     const root = document.documentElement;
-    const sync = () => setCurrent(root.getAttribute("data-theme") ?? "dark");
+    const sync = () => setCurrent(root.getAttribute("data-theme") ?? "dim");
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
